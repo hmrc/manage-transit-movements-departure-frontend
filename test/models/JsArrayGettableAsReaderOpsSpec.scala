@@ -37,20 +37,20 @@ class JsArrayGettableAsReaderOpsSpec extends SpecBase {
       "when field is not inside every element in the array" in {
         val json = Json
           .parse("""
-            |{
-            |    "foo" : [
-            |        {
-            |            "bar" : "1"
-            |        },
-            |        {
-            |            "baz" : "2"
-            |        },
-            |        {
-            |            "bar" : "3"
-            |        }
-            |    ]
-            |}
-            |""".stripMargin)
+                   |{
+                   |    "foo" : [
+                   |        {
+                   |            "bar" : "1"
+                   |        },
+                   |        {
+                   |            "baz" : "2"
+                   |        },
+                   |        {
+                   |            "bar" : "3"
+                   |        }
+                   |    ]
+                   |}
+                   |""".stripMargin)
           .as[JsObject]
 
         val userAnswers = emptyUserAnswers.copy(data = json)

@@ -34,17 +34,17 @@ class TIRCarnetReferenceViewSpec extends InputTextViewBehaviours[String] {
 
   override val prefix: String = "tirCarnetReference"
 
-  implicit override val arbitraryT: Arbitrary[String] = Arbitrary(Gen.alphaStr)
+  override implicit val arbitraryT: Arbitrary[String] = Arbitrary(Gen.alphaStr)
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("p", "You can find this printed on the TIR carnet document.")
+  behave.like(pageWithContent("p", "You can find this printed on the TIR carnet document."))
 
-  behave like pageWithInputText(Some(InputSize.Width10))
+  behave.like(pageWithInputText(Some(InputSize.Width10)))
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

@@ -33,4 +33,5 @@ class LocalReferenceNumberFormProvider @Inject() extends Mappings {
         invalidFormatKey = s"$prefix.error.invalidFormat"
       )
     )
+
 }

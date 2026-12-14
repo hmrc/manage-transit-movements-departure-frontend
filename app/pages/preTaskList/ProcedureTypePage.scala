@@ -41,4 +41,5 @@ case object ProcedureTypePage extends QuestionPage[ProcedureType] {
 
   override def route(userAnswers: UserAnswers, mode: Mode): Option[Call] =
     Some(controllers.preTaskList.routes.ProcedureTypeController.onPageLoad(userAnswers.lrn, mode))
+
 }

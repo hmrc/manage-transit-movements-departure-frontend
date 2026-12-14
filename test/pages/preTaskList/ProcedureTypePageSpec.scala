@@ -36,7 +36,7 @@ class ProcedureTypePageSpec extends PageBehaviours {
 
       "when changing from Normal to Simplified" - {
         "and declaration type is TIR" - {
-          "must clean up DeclarationTypePage and TIRCarnetReferencePage" in {
+          "must clean up DeclarationTypePage and TIRCarnetReferencePage" in
             forAll(arbitrary[String], arbitrary[DeclarationType](arbitraryTIRDeclarationType)) {
               (ref, declarationType) =>
                 val preChange = emptyUserAnswers
@@ -49,9 +49,9 @@ class ProcedureTypePageSpec extends PageBehaviours {
                 postChange.get(DeclarationTypePage) must not be defined
                 postChange.get(TIRCarnetReferencePage) must not be defined
             }
-          }
         }
       }
     }
   }
+
 }

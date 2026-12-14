@@ -49,5 +49,7 @@ object SubmissionState extends Enumeration {
 
     def showErrorContent: Boolean =
       Seq(RejectedPendingChanges, Amendment, GuaranteeAmendment).contains(value)
+
   }
+
 }

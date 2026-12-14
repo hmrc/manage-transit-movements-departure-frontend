@@ -26,7 +26,8 @@ import play.api.mvc.Request
 @Singleton
 class RenderConfigImpl @Inject() (configuration: Configuration) extends RenderConfig {
 
-  override val signOutUrl: String = configuration.get[String]("urls.logoutContinue") + configuration.get[String]("urls.feedback")
+  override val signOutUrl: String =
+    configuration.get[String]("urls.logoutContinue") + configuration.get[String]("urls.feedback")
 
   override val timeoutSeconds: Int = configuration.get[Int]("session.timeoutSeconds")
 
@@ -35,7 +36,8 @@ class RenderConfigImpl @Inject() (configuration: Configuration) extends RenderCo
   override val showUserResearchBanner: Boolean = configuration.get[Boolean]("banners.showUserResearch")
   override val userResearchUrl: String         = configuration.get[String]("urls.userResearch")
 
-  override def signOutAndUnlockUrl(lrn: Option[LocalReferenceNumber]): String = lrn.map(routes.DeleteLockController.delete(_, None).url).getOrElse(signOutUrl)
+  override def signOutAndUnlockUrl(lrn: Option[LocalReferenceNumber]): String =
+    lrn.map(routes.DeleteLockController.delete(_, None).url).getOrElse(signOutUrl)
 
   override val isTraderTest: Boolean = configuration.get[Boolean]("trader-test.enabled")
   override val feedbackEmail: String = configuration.get[String]("trader-test.feedback.email")
@@ -58,6 +60,7 @@ class RenderConfigImpl @Inject() (configuration: Configuration) extends RenderCo
 
     s"mailto:$feedbackEmail?subject=$subject&body=$body"
   }
+
 }
 
 trait RenderConfig {

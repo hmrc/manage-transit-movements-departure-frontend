@@ -30,26 +30,34 @@ class NewLocalReferenceNumberViewSpec extends InputTextViewBehaviours[LocalRefer
   override def form: Form[LocalReferenceNumber] = new LocalReferenceNumberFormProvider().apply(prefix)
 
   override def applyView(form: Form[LocalReferenceNumber]): HtmlFormat.Appendable =
-    injector.instanceOf[NewLocalReferenceNumberView].apply(form, LocalReferenceNumber("ABC123").value)(fakeRequest, messages)
+    injector
+      .instanceOf[NewLocalReferenceNumberView]
+      .apply(form, LocalReferenceNumber("ABC123").value)(fakeRequest, messages)
 
   override val prefix: String = "newLocalReferenceNumber"
 
-  implicit override val arbitraryT: Arbitrary[LocalReferenceNumber] = arbitraryLocalReferenceNumber
+  override implicit val arbitraryT: Arbitrary[LocalReferenceNumber] = arbitraryLocalReferenceNumber
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent(
-    "p",
-    "You cannot use the same Local Reference Number (LRN) more than once. To amend this declaration, you need to enter a new one."
+  behave.like(
+    pageWithContent(
+      "p",
+      "You cannot use the same Local Reference Number (LRN) more than once. To amend this declaration, you need to enter a new one."
+    )
   )
 
-  behave like pageWithHint("This can be up to 22 characters long and include letters, numbers, hyphens and underscores. For example, ABCD123456EF-789.")
+  behave.like(
+    pageWithHint(
+      "This can be up to 22 characters long and include letters, numbers, hyphens and underscores. For example, ABCD123456EF-789."
+    )
+  )
 
-  behave like pageWithInputText(Some(InputSize.Width20))
+  behave.like(pageWithInputText(Some(InputSize.Width20)))
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

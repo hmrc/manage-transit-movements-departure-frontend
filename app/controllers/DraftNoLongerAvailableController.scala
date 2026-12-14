@@ -25,17 +25,14 @@ import views.html.DraftNoLongerAvailableView
 import javax.inject.Inject
 
 class DraftNoLongerAvailableController @Inject() (
-  override val messagesApi: MessagesApi,
-  val frontendAppConfig: FrontendAppConfig,
-  val controllerComponents: MessagesControllerComponents,
-  view: DraftNoLongerAvailableView
+    override val messagesApi: MessagesApi,
+    val frontendAppConfig: FrontendAppConfig,
+    val controllerComponents: MessagesControllerComponents,
+    view: DraftNoLongerAvailableView
 ) extends FrontendBaseController
     with I18nSupport {
 
-  def onPageLoad(): Action[AnyContent] = Action {
-    implicit request =>
-      Ok(view())
-  }
+  def onPageLoad(): Action[AnyContent] = Action(implicit request => Ok(view()))
 
   def onSubmit(): Action[AnyContent] = Action {
     Redirect(

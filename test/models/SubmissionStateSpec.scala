@@ -27,19 +27,11 @@ class SubmissionStateSpec extends SpecBase with Generators {
 
   "submissionState" - {
 
-    "must deserialise" in {
-      forAll(arbitrary[SubmissionState]) {
-        state =>
-          JsString(state.toString).as[SubmissionState] mustEqual state
-      }
-    }
+    "must deserialise" in
+      forAll(arbitrary[SubmissionState])(state => JsString(state.toString).as[SubmissionState] mustEqual state)
 
-    "must serialise" in {
-      forAll(arbitrary[SubmissionState]) {
-        state =>
-          Json.toJson(state) mustEqual JsString(state.toString)
-      }
-    }
+    "must serialise" in
+      forAll(arbitrary[SubmissionState])(state => Json.toJson(state) mustEqual JsString(state.toString))
 
     "must return showErrorContent" - {
       "when NotSubmitted must be false" in {
@@ -68,4 +60,5 @@ class SubmissionStateSpec extends SpecBase with Generators {
       }
     }
   }
+
 }

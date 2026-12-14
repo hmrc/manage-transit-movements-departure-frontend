@@ -36,4 +36,5 @@ object ProcedureType extends EnumerableType[ProcedureType] {
     Normal,
     Simplified
   )
+
 }

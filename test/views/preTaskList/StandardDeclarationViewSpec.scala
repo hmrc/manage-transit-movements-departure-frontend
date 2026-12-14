@@ -25,20 +25,28 @@ class StandardDeclarationViewSpec extends ViewBehaviours {
 
   override def view: HtmlFormat.Appendable =
     injector.instanceOf[StandardDeclarationView].apply(lrn, NormalMode)(fakeRequest, messages)
+
   override val prefix: String = "preTaskList.standardDeclaration"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("p", "This means you can only make a declaration for goods which have already boarded at a UK port or airport.")
-
-  behave like pageWithContent(
-    "p",
-    "Pre-lodge declarations will become available later in the year. This will then allow you to send a declaration before the goods have boarded, up to 2 weeks before they are released for transit."
+  behave.like(
+    pageWithContent(
+      "p",
+      "This means you can only make a declaration for goods which have already boarded at a UK port or airport."
+    )
   )
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(
+    pageWithContent(
+      "p",
+      "Pre-lodge declarations will become available later in the year. This will then allow you to send a declaration before the goods have boarded, up to 2 weeks before they are released for transit."
+    )
+  )
+
+  behave.like(pageWithSubmitButton("Continue"))
 }

@@ -20,11 +20,11 @@ import cats.Order
 import config.Constants.DeclarationType.TIR
 import models.{DynamicEnumerableType, Radioable}
 import play.api.libs.functional.syntax.toFunctionalBuilderOps
-import play.api.libs.json.{__, Format, Json, Reads}
+import play.api.libs.json.{Format, Json, Reads, __}
 
 case class DeclarationType(
-  code: String,
-  description: String
+    code: String,
+    description: String
 ) extends Radioable[DeclarationType] {
 
   override def toString: String = s"$code - $description"
@@ -37,10 +37,7 @@ case class DeclarationType(
 object DeclarationType extends DynamicEnumerableType[DeclarationType] {
 
   val reads: Reads[DeclarationType] =
-    (
-      (__ \ "key").read[String] and
-        (__ \ "value").read[String]
-    )(DeclarationType.apply)
+    (__ \ "key").read[String].and((__ \ "value").read[String])(DeclarationType.apply)
 
   implicit val format: Format[DeclarationType] = Json.format[DeclarationType]
 

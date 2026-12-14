@@ -29,8 +29,8 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class TestOnlyCacheConnector @Inject() (
-  config: FrontendAppConfig,
-  http: HttpClientV2
+    config: FrontendAppConfig,
+    http: HttpClientV2
 )(implicit ec: ExecutionContext)
     extends Logging {
 
@@ -53,4 +53,5 @@ class TestOnlyCacheConnector @Inject() (
       .execute[HttpResponse]
       .map(_.status == OK)
   }
+
 }

@@ -32,30 +32,26 @@ import scala.concurrent.ExecutionContext
 import scala.util.control.NonFatal
 
 class DeleteLockController @Inject() (
-  actions: Actions,
-  cc: MessagesControllerComponents,
-  lockService: LockService,
-  renderConfig: RenderConfig,
-  appConfig: FrontendAppConfig
+    actions: Actions,
+    cc: MessagesControllerComponents,
+    lockService: LockService,
+    renderConfig: RenderConfig,
+    appConfig: FrontendAppConfig
 )(implicit ec: ExecutionContext)
     extends FrontendController(cc)
     with I18nSupport
     with Logging {
 
   def delete(lrn: LocalReferenceNumber, continue: Option[RedirectUrl]): Action[AnyContent] =
-    actions.requireDataIgnoreLock(lrn).async {
-      implicit request =>
-        val redirectUrlPolicy = AbsoluteWithHostnameFromAllowlist(appConfig.allowedRedirectUrls*) | OnlyRelative
+    actions.requireDataIgnoreLock(lrn).async { implicit request =>
+      val redirectUrlPolicy = AbsoluteWithHostnameFromAllowlist(appConfig.allowedRedirectUrls*) | OnlyRelative
 
-        val url = continue.map(_.get(redirectUrlPolicy).url).getOrElse(renderConfig.signOutUrl)
+      val url = continue.map(_.get(redirectUrlPolicy).url).getOrElse(renderConfig.signOutUrl)
 
-        lockService.deleteLock(request.userAnswers).map {
-          _ =>
-            Redirect(url)
-        } recover {
-          case NonFatal(exception) =>
-            logger.info(s"Failed to unlock session for LRN $lrn", exception)
-            Redirect(url)
-        }
+      lockService.deleteLock(request.userAnswers).map(_ => Redirect(url)).recover { case NonFatal(exception) =>
+        logger.info(s"Failed to unlock session for LRN $lrn", exception)
+        Redirect(url)
+      }
     }
+
 }

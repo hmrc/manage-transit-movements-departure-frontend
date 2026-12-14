@@ -40,4 +40,5 @@ trait UserAnswersEntryGenerators {
       case SecurityDetailsTypePage       => arbitrary[SecurityType].map(Json.toJson(_))
     }
   }
+
 }

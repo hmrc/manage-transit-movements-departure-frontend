@@ -54,4 +54,5 @@ class DraftNoLongerAvailableControllerSpec extends SpecBase with AppWithDefaultM
       redirectLocation(result).value must include(frontendAppConfig.manageTransitMovementsDraftDeparturesUrl)
     }
   }
+
 }

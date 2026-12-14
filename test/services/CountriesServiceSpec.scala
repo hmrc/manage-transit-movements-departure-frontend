@@ -45,146 +45,130 @@ class CountriesServiceSpec extends SpecBase with BeforeAndAfterEach with Generat
 
     "isInCL112" - {
       "must return true" - {
-        "when connector call returns the country" in {
-          forAll(arbitrary[CustomsOffice], arbitrary[Country]) {
-            (customsOffice, country) =>
-              beforeEach()
+        "when connector call returns the country" in
+          forAll(arbitrary[CustomsOffice], arbitrary[Country]) { (customsOffice, country) =>
+            beforeEach()
 
-              when(mockRefDataConnector.getCountryCodesCTCCountry(any())(any(), any()))
-                .thenReturn(Future.successful(Right(country)))
+            when(mockRefDataConnector.getCountryCodesCTCCountry(any())(any(), any()))
+              .thenReturn(Future.successful(Right(country)))
 
-              val result = service.isInCL112(customsOffice).futureValue
+            val result = service.isInCL112(customsOffice).futureValue
 
-              result mustEqual true
+            result mustEqual true
 
-              verify(mockRefDataConnector).getCountryCodesCTCCountry(eqTo(customsOffice.countryId))(any(), any())
+            verify(mockRefDataConnector).getCountryCodesCTCCountry(eqTo(customsOffice.countryId))(any(), any())
           }
-        }
       }
 
       "must return false" - {
-        "when connector call returns NoReferenceDataFoundException" in {
-          forAll(arbitrary[CustomsOffice]) {
-            customsOffice =>
-              when(mockRefDataConnector.getCountryCodesCTCCountry(any())(any(), any()))
-                .thenReturn(Future.successful(Left(new NoReferenceDataFoundException(""))))
+        "when connector call returns NoReferenceDataFoundException" in
+          forAll(arbitrary[CustomsOffice]) { customsOffice =>
+            when(mockRefDataConnector.getCountryCodesCTCCountry(any())(any(), any()))
+              .thenReturn(Future.successful(Left(new NoReferenceDataFoundException(""))))
 
-              val result = service.isInCL112(customsOffice).futureValue
+            val result = service.isInCL112(customsOffice).futureValue
 
-              result mustEqual false
+            result mustEqual false
           }
-        }
       }
 
       "must fail" - {
-        "when connector call otherwise fails" in {
-          forAll(arbitrary[CustomsOffice]) {
-            customsOffice =>
-              when(mockRefDataConnector.getCountryCodesCTCCountry(any())(any(), any()))
-                .thenReturn(Future.failed(new Throwable("")))
+        "when connector call otherwise fails" in
+          forAll(arbitrary[CustomsOffice]) { customsOffice =>
+            when(mockRefDataConnector.getCountryCodesCTCCountry(any())(any(), any()))
+              .thenReturn(Future.failed(new Throwable("")))
 
-              val result = service.isInCL112(customsOffice)
+            val result = service.isInCL112(customsOffice)
 
-              result.failed.futureValue mustBe a[Throwable]
+            result.failed.futureValue mustBe a[Throwable]
           }
-        }
       }
     }
 
     "isInCL147" - {
       "must return true" - {
-        "when connector call returns the country" in {
-          forAll(arbitrary[CustomsOffice], arbitrary[Country]) {
-            (customsOffice, country) =>
-              beforeEach()
+        "when connector call returns the country" in
+          forAll(arbitrary[CustomsOffice], arbitrary[Country]) { (customsOffice, country) =>
+            beforeEach()
 
-              when(mockRefDataConnector.getCountryCustomsSecurityAgreementAreaCountry(any())(any(), any()))
-                .thenReturn(Future.successful(Right(country)))
+            when(mockRefDataConnector.getCountryCustomsSecurityAgreementAreaCountry(any())(any(), any()))
+              .thenReturn(Future.successful(Right(country)))
 
-              val result = service.isInCL147(customsOffice).futureValue
+            val result = service.isInCL147(customsOffice).futureValue
 
-              result mustEqual true
+            result mustEqual true
 
-              verify(mockRefDataConnector).getCountryCustomsSecurityAgreementAreaCountry(eqTo(customsOffice.countryId))(any(), any())
+            verify(mockRefDataConnector)
+              .getCountryCustomsSecurityAgreementAreaCountry(eqTo(customsOffice.countryId))(any(), any())
           }
-        }
       }
 
       "must return false" - {
-        "when connector call returns NoReferenceDataFoundException" in {
-          forAll(arbitrary[CustomsOffice]) {
-            customsOffice =>
-              when(mockRefDataConnector.getCountryCustomsSecurityAgreementAreaCountry(any())(any(), any()))
-                .thenReturn(Future.successful(Left(new NoReferenceDataFoundException(""))))
+        "when connector call returns NoReferenceDataFoundException" in
+          forAll(arbitrary[CustomsOffice]) { customsOffice =>
+            when(mockRefDataConnector.getCountryCustomsSecurityAgreementAreaCountry(any())(any(), any()))
+              .thenReturn(Future.successful(Left(new NoReferenceDataFoundException(""))))
 
-              val result = service.isInCL147(customsOffice).futureValue
+            val result = service.isInCL147(customsOffice).futureValue
 
-              result mustEqual false
+            result mustEqual false
           }
-        }
       }
 
       "must fail" - {
-        "when connector call otherwise fails" in {
-          forAll(arbitrary[CustomsOffice]) {
-            customsOffice =>
-              when(mockRefDataConnector.getCountryCustomsSecurityAgreementAreaCountry(any())(any(), any()))
-                .thenReturn(Future.failed(new Throwable("")))
+        "when connector call otherwise fails" in
+          forAll(arbitrary[CustomsOffice]) { customsOffice =>
+            when(mockRefDataConnector.getCountryCustomsSecurityAgreementAreaCountry(any())(any(), any()))
+              .thenReturn(Future.failed(new Throwable("")))
 
-              val result = service.isInCL147(customsOffice)
+            val result = service.isInCL147(customsOffice)
 
-              result.failed.futureValue mustBe a[Throwable]
+            result.failed.futureValue mustBe a[Throwable]
           }
-        }
       }
     }
 
     "isInCL010" - {
       "must return true" - {
-        "when connector call returns the country" in {
-          forAll(arbitrary[CustomsOffice], arbitrary[Country]) {
-            (customsOffice, country) =>
-              beforeEach()
+        "when connector call returns the country" in
+          forAll(arbitrary[CustomsOffice], arbitrary[Country]) { (customsOffice, country) =>
+            beforeEach()
 
-              when(mockRefDataConnector.getCountryCodeCommunityCountry(any())(any(), any()))
-                .thenReturn(Future.successful(Right(country)))
+            when(mockRefDataConnector.getCountryCodeCommunityCountry(any())(any(), any()))
+              .thenReturn(Future.successful(Right(country)))
 
-              val result = service.isInCL010(customsOffice).futureValue
+            val result = service.isInCL010(customsOffice).futureValue
 
-              result mustEqual true
+            result mustEqual true
 
-              verify(mockRefDataConnector).getCountryCodeCommunityCountry(eqTo(customsOffice.countryId))(any(), any())
+            verify(mockRefDataConnector).getCountryCodeCommunityCountry(eqTo(customsOffice.countryId))(any(), any())
           }
-        }
       }
 
       "must return false" - {
-        "when connector call returns NoReferenceDataFoundException" in {
-          forAll(arbitrary[CustomsOffice]) {
-            customsOffice =>
-              when(mockRefDataConnector.getCountryCodeCommunityCountry(any())(any(), any()))
-                .thenReturn(Future.successful(Left(new NoReferenceDataFoundException(""))))
+        "when connector call returns NoReferenceDataFoundException" in
+          forAll(arbitrary[CustomsOffice]) { customsOffice =>
+            when(mockRefDataConnector.getCountryCodeCommunityCountry(any())(any(), any()))
+              .thenReturn(Future.successful(Left(new NoReferenceDataFoundException(""))))
 
-              val result = service.isInCL010(customsOffice).futureValue
+            val result = service.isInCL010(customsOffice).futureValue
 
-              result mustEqual false
+            result mustEqual false
           }
-        }
       }
 
       "must fail" - {
-        "when connector call otherwise fails" in {
-          forAll(arbitrary[CustomsOffice]) {
-            customsOffice =>
-              when(mockRefDataConnector.getCountryCodeCommunityCountry(any())(any(), any()))
-                .thenReturn(Future.failed(new Throwable("")))
+        "when connector call otherwise fails" in
+          forAll(arbitrary[CustomsOffice]) { customsOffice =>
+            when(mockRefDataConnector.getCountryCodeCommunityCountry(any())(any(), any()))
+              .thenReturn(Future.failed(new Throwable("")))
 
-              val result = service.isInCL010(customsOffice)
+            val result = service.isInCL010(customsOffice)
 
-              result.failed.futureValue mustBe a[Throwable]
+            result.failed.futureValue mustBe a[Throwable]
           }
-        }
       }
     }
   }
+
 }

@@ -30,11 +30,11 @@ import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
 class DeclarationSubmittedController @Inject() (
-  cc: MessagesControllerComponents,
-  actions: Actions,
-  getMandatoryPage: SpecificDataRequiredActionProvider,
-  view: DeclarationSubmittedView,
-  connector: CacheConnector
+    cc: MessagesControllerComponents,
+    actions: Actions,
+    getMandatoryPage: SpecificDataRequiredActionProvider,
+    view: DeclarationSubmittedView,
+    connector: CacheConnector
 )(implicit ec: ExecutionContext)
     extends FrontendController(cc)
     with I18nSupport
@@ -49,16 +49,15 @@ class DeclarationSubmittedController @Inject() (
   private def onPageLoad(lrn: LocalReferenceNumber, messageType: String): Action[AnyContent] = actions
     .requireDataIgnoreLock(lrn)
     .andThen(getMandatoryPage(OfficeOfDestinationPage))
-    .async {
-      implicit request =>
-        connector.getMessages(lrn).map {
-          messages =>
-            if (messages.contains(messageType)) {
-              Ok(view(lrn, request.arg))
-            } else {
-              logger.warn(s"$messageType not found for LRN $lrn")
-              InternalServerError
-            }
+    .async { implicit request =>
+      connector.getMessages(lrn).map { messages =>
+        if (messages.contains(messageType)) {
+          Ok(view(lrn, request.arg))
+        } else {
+          logger.warn(s"$messageType not found for LRN $lrn")
+          InternalServerError
         }
+      }
     }
+
 }

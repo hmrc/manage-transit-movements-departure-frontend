@@ -22,11 +22,14 @@ package object taskList {
 
     def allCompleted(tasks: Map[String, TaskStatus]): Boolean =
       dependentSections.forall(_.isCompleted(tasks))
+
   }
 
   implicit class RichDependentSection(dependentSection: String) {
 
     def isCompleted(tasks: Map[String, TaskStatus]): Boolean =
       tasks.get(dependentSection).exists(_.isCompleted)
+
   }
+
 }

@@ -27,20 +27,19 @@ import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import javax.inject.Inject
 
 class DraftController @Inject() (
-  val controllerComponents: MessagesControllerComponents,
-  actions: Actions,
-  val frontendAppConfig: FrontendAppConfig,
-  navigatorProvider: PreTaskListNavigatorProvider
+    val controllerComponents: MessagesControllerComponents,
+    actions: Actions,
+    val frontendAppConfig: FrontendAppConfig,
+    navigatorProvider: PreTaskListNavigatorProvider
 ) extends FrontendBaseController {
 
-  def draftRedirect(lrn: LocalReferenceNumber): Action[AnyContent] = actions.requireData(lrn) {
-    implicit request =>
-      UserAnswersReader[PreTaskListDomain](frontendAppConfig.isPreLodgeEnabled).run(request.userAnswers) match {
-        case Left(_) =>
-          Redirect(navigatorProvider(NormalMode).nextPage(request.userAnswers, None))
-        case Right(_) =>
-          Redirect(controllers.routes.TaskListController.onPageLoad(lrn))
-      }
+  def draftRedirect(lrn: LocalReferenceNumber): Action[AnyContent] = actions.requireData(lrn) { implicit request =>
+    UserAnswersReader[PreTaskListDomain](frontendAppConfig.isPreLodgeEnabled).run(request.userAnswers) match {
+      case Left(_) =>
+        Redirect(navigatorProvider(NormalMode).nextPage(request.userAnswers, None))
+      case Right(_) =>
+        Redirect(controllers.routes.TaskListController.onPageLoad(lrn))
+    }
   }
 
 }

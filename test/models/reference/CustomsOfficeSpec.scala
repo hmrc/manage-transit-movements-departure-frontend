@@ -30,108 +30,94 @@ class CustomsOfficeSpec extends SpecBase with ScalaCheckPropertyChecks with Gene
   "CustomsOffice" - {
 
     "must serialise" - {
-      "when phone number defined" in {
-        forAll(nonEmptyString, nonEmptyString, nonEmptyString, nonEmptyString) {
-          (id, name, phoneNumber, countryId) =>
-            val customsOffice = CustomsOffice(id, name, Some(phoneNumber), countryId)
-            Json.toJson(customsOffice) mustEqual Json.parse(s"""
-                |{
-                |  "id": "$id",
-                |  "name": "$name",
-                |  "phoneNumber": "$phoneNumber",
-                |  "countryId": "$countryId"
-                |}
-                |""".stripMargin)
+      "when phone number defined" in
+        forAll(nonEmptyString, nonEmptyString, nonEmptyString, nonEmptyString) { (id, name, phoneNumber, countryId) =>
+          val customsOffice = CustomsOffice(id, name, Some(phoneNumber), countryId)
+          Json.toJson(customsOffice) mustEqual Json.parse(s"""
+                                                             |{
+                                                             |  "id": "$id",
+                                                             |  "name": "$name",
+                                                             |  "phoneNumber": "$phoneNumber",
+                                                             |  "countryId": "$countryId"
+                                                             |}
+                                                             |""".stripMargin)
         }
-      }
 
-      "when phone number undefined" in {
-        forAll(nonEmptyString, nonEmptyString, nonEmptyString) {
-          (id, name, countryId) =>
-            val customsOffice = CustomsOffice(id, name, None, countryId)
-            Json.toJson(customsOffice) mustEqual Json.parse(s"""
-                |{
-                |  "id": "$id",
-                |  "name": "$name",
-                |  "countryId": "$countryId"
-                |}
-                |""".stripMargin)
+      "when phone number undefined" in
+        forAll(nonEmptyString, nonEmptyString, nonEmptyString) { (id, name, countryId) =>
+          val customsOffice = CustomsOffice(id, name, None, countryId)
+          Json.toJson(customsOffice) mustEqual Json.parse(s"""
+                                                             |{
+                                                             |  "id": "$id",
+                                                             |  "name": "$name",
+                                                             |  "countryId": "$countryId"
+                                                             |}
+                                                             |""".stripMargin)
         }
-      }
     }
 
     "must deserialise" - {
 
-      "when phone number defined" in {
-        forAll(nonEmptyString, nonEmptyString, nonEmptyString, nonEmptyString) {
-          (id, name, phoneNumber, countryId) =>
-            val customsOffice = CustomsOffice(id, name, Some(phoneNumber), countryId)
-            Json
-              .parse(s"""
-                         |{
-                         |  "referenceNumber": "$id",
-                         |  "customsOfficeLsd": {
-                         |    "customsOfficeUsualName": "$name"
-                         |  },
-                         |  "countryCode": "$countryId",
-                         |  "phoneNumber": "$phoneNumber"
-                         |}
-                         |""".stripMargin)
-              .as[CustomsOffice](CustomsOffice.reads) mustEqual customsOffice
+      "when phone number defined" in
+        forAll(nonEmptyString, nonEmptyString, nonEmptyString, nonEmptyString) { (id, name, phoneNumber, countryId) =>
+          val customsOffice = CustomsOffice(id, name, Some(phoneNumber), countryId)
+          Json
+            .parse(s"""
+                      |{
+                      |  "referenceNumber": "$id",
+                      |  "customsOfficeLsd": {
+                      |    "customsOfficeUsualName": "$name"
+                      |  },
+                      |  "countryCode": "$countryId",
+                      |  "phoneNumber": "$phoneNumber"
+                      |}
+                      |""".stripMargin)
+            .as[CustomsOffice](CustomsOffice.reads) mustEqual customsOffice
         }
-      }
 
-      "when phone number undefined" in {
-        forAll(nonEmptyString, nonEmptyString, nonEmptyString) {
-          (id, name, countryId) =>
-            val customsOffice = CustomsOffice(id, name, None, countryId)
-            Json
-              .parse(s"""
-                         |{
-                         |  "referenceNumber": "$id",
-                         |  "customsOfficeLsd": {
-                         |    "customsOfficeUsualName": "$name"
-                         |  },
-                         |  "countryCode": "$countryId"
-                         |}
-                         |""".stripMargin)
-              .as[CustomsOffice](CustomsOffice.reads) mustEqual customsOffice
+      "when phone number undefined" in
+        forAll(nonEmptyString, nonEmptyString, nonEmptyString) { (id, name, countryId) =>
+          val customsOffice = CustomsOffice(id, name, None, countryId)
+          Json
+            .parse(s"""
+                      |{
+                      |  "referenceNumber": "$id",
+                      |  "customsOfficeLsd": {
+                      |    "customsOfficeUsualName": "$name"
+                      |  },
+                      |  "countryCode": "$countryId"
+                      |}
+                      |""".stripMargin)
+            .as[CustomsOffice](CustomsOffice.reads) mustEqual customsOffice
         }
-      }
     }
 
     "must fail to deserialise" - {
-      "when json is in unexpected shape" in {
-        forAll(nonEmptyString, nonEmptyString) {
-          (key, value) =>
-            val json = Json.parse(s"""
-                 |{
-                 |  "$key" : "$value"
-                 |}
-                 |""".stripMargin)
+      "when json is in unexpected shape" in
+        forAll(nonEmptyString, nonEmptyString) { (key, value) =>
+          val json = Json.parse(s"""
+                                   |{
+                                   |  "$key" : "$value"
+                                   |}
+                                   |""".stripMargin)
 
-            val result = json.validate[CustomsOffice]
+          val result = json.validate[CustomsOffice]
 
-            result mustBe a[JsError]
+          result mustBe a[JsError]
         }
-      }
     }
 
-    "must convert to select item" in {
-      forAll(nonEmptyString, nonEmptyString, nonEmptyString, arbitrary[Boolean]) {
-        (id, name, countryId, selected) =>
-          val customsOffice = CustomsOffice(id, name, None, countryId)
-          customsOffice.toSelectItem(selected) mustEqual SelectItem(Some(id), s"$name ($id)", selected)
+    "must convert to select item" in
+      forAll(nonEmptyString, nonEmptyString, nonEmptyString, arbitrary[Boolean]) { (id, name, countryId, selected) =>
+        val customsOffice = CustomsOffice(id, name, None, countryId)
+        customsOffice.toSelectItem(selected) mustEqual SelectItem(Some(id), s"$name ($id)", selected)
       }
-    }
 
-    "must format as string" in {
-      forAll(nonEmptyString, nonEmptyString, nonEmptyString) {
-        (id, name, countryId) =>
-          val customsOffice = CustomsOffice(id, name, None, countryId)
-          customsOffice.toString mustEqual s"$name ($id)"
+    "must format as string" in
+      forAll(nonEmptyString, nonEmptyString, nonEmptyString) { (id, name, countryId) =>
+        val customsOffice = CustomsOffice(id, name, None, countryId)
+        customsOffice.toString mustEqual s"$name ($id)"
       }
-    }
 
     "must order" in {
       val customsOffice1 = CustomsOffice("FRCONF03", "TEST CONF 02", None, "FR")
@@ -155,33 +141,33 @@ class CustomsOfficeSpec extends SpecBase with ScalaCheckPropertyChecks with Gene
       "must read list of customs offices" - {
         "when offices have distinct IDs" in {
           val json = Json.parse("""
-                    |[
-                    |  {
-                    |    "referenceNumber" : "AD000001",
-                    |    "customsOfficeLsd" : {
-                    |      "customsOfficeUsualName" : "CUSTOMS OFFICE SANT JULIÀ DE LÒRIA",
-                    |      "languageCode" : "EN"
-                    |    },
-                    |    "countryCode" : "AD"
-                    |  },
-                    |  {
-                    |    "referenceNumber" : "AD000002",
-                    |    "customsOfficeLsd" : {
-                    |      "customsOfficeUsualName" : "DCNJ PORTA",
-                    |      "languageCode" : "EN"
-                    |    },
-                    |    "countryCode" : "AD"
-                    |  },
-                    |  {
-                    |    "referenceNumber" : "IT261101",
-                    |    "customsOfficeLsd" : {
-                    |      "customsOfficeUsualName" : "PASSO NUOVO",
-                    |      "languageCode" : "IT"
-                    |    },
-                    |    "countryCode" : "IT"
-                    |  }
-                    |]
-                    |""".stripMargin)
+                                  |[
+                                  |  {
+                                  |    "referenceNumber" : "AD000001",
+                                  |    "customsOfficeLsd" : {
+                                  |      "customsOfficeUsualName" : "CUSTOMS OFFICE SANT JULIÀ DE LÒRIA",
+                                  |      "languageCode" : "EN"
+                                  |    },
+                                  |    "countryCode" : "AD"
+                                  |  },
+                                  |  {
+                                  |    "referenceNumber" : "AD000002",
+                                  |    "customsOfficeLsd" : {
+                                  |      "customsOfficeUsualName" : "DCNJ PORTA",
+                                  |      "languageCode" : "EN"
+                                  |    },
+                                  |    "countryCode" : "AD"
+                                  |  },
+                                  |  {
+                                  |    "referenceNumber" : "IT261101",
+                                  |    "customsOfficeLsd" : {
+                                  |      "customsOfficeUsualName" : "PASSO NUOVO",
+                                  |      "languageCode" : "IT"
+                                  |    },
+                                  |    "countryCode" : "IT"
+                                  |  }
+                                  |]
+                                  |""".stripMargin)
 
           val result = json.as[List[CustomsOffice]](CustomsOffice.listReads)
 
@@ -196,10 +182,10 @@ class CustomsOfficeSpec extends SpecBase with ScalaCheckPropertyChecks with Gene
       "must fail to read list of customs offices" - {
         "when not an array" in {
           val json = Json.parse("""
-                    |{
-                    |  "foo" : "bar"
-                    |}
-                    |""".stripMargin)
+                                  |{
+                                  |  "foo" : "bar"
+                                  |}
+                                  |""".stripMargin)
 
           val result = json.validate[List[CustomsOffice]](CustomsOffice.listReads)
 

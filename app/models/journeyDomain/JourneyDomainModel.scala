@@ -25,4 +25,5 @@ trait JourneyDomainModel {
 
   def routeIfCompleted(userAnswers: UserAnswers, mode: Mode, stage: Stage): Option[Call] =
     page.flatMap(_.route(userAnswers, mode))
+
 }

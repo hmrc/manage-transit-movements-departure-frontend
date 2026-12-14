@@ -27,4 +27,5 @@ trait PreTaskListUserAnswersGenerator {
 
   def arbitraryPreTaskListAnswers(userAnswers: UserAnswers): Gen[UserAnswers] =
     buildUserAnswers[PreTaskListDomain](userAnswers)(isPreLodgEnabled)
+
 }

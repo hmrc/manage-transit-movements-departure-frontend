@@ -31,13 +31,13 @@ import views.html.TaskListView
 import scala.concurrent.ExecutionContext
 
 class TaskListController @Inject() (
-  override val messagesApi: MessagesApi,
-  actions: Actions,
-  checkPreTaskListCompleted: DependentTaskAction,
-  val controllerComponents: MessagesControllerComponents,
-  view: TaskListView,
-  viewModelProvider: TaskListViewModelProvider,
-  connector: CacheConnector
+    override val messagesApi: MessagesApi,
+    actions: Actions,
+    checkPreTaskListCompleted: DependentTaskAction,
+    val controllerComponents: MessagesControllerComponents,
+    view: TaskListView,
+    viewModelProvider: TaskListViewModelProvider,
+    connector: CacheConnector
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport
@@ -46,36 +46,35 @@ class TaskListController @Inject() (
   def onPageLoad(lrn: LocalReferenceNumber): Action[AnyContent] = actions
     .requireData(lrn)
     .andThen(checkPreTaskListCompleted)
-    .async {
-      implicit request =>
-        for {
-          expiryInDays <- connector.getExpiryInDays(lrn.value)
-          viewModel = viewModelProvider(request.userAnswers)
-        } yield Ok(view(lrn, viewModel, expiryInDays))
+    .async { implicit request =>
+      for {
+        expiryInDays <- connector.getExpiryInDays(lrn.value)
+        viewModel = viewModelProvider(request.userAnswers)
+      } yield Ok(view(lrn, viewModel, expiryInDays))
     }
 
   def onSubmit(lrn: LocalReferenceNumber): Action[AnyContent] = actions
     .requireData(lrn)
     .andThen(checkPreTaskListCompleted)
-    .async {
-      implicit request =>
-        request.userAnswers.status match {
-          case SubmissionState.GuaranteeAmendment | SubmissionState.Amendment =>
-            connector.submitAmendment(lrn.value).map {
-              case response if is2xx(response.status) =>
-                Redirect(controllers.routes.DeclarationSubmittedController.departureAmendmentSubmitted(lrn))
-              case e =>
-                logger.error(s"TaskListController:onSubmit:IE013:$lrn: ${e.status}")
-                Redirect(routes.ErrorController.technicalDifficulties())
-            }
-          case _ =>
-            connector.submit(lrn.value).map {
-              case response if is2xx(response.status) =>
-                Redirect(controllers.routes.DeclarationSubmittedController.departureDeclarationSubmitted(lrn))
-              case e =>
-                logger.error(s"TaskListController:onSubmit:IE015:$lrn: ${e.status}")
-                Redirect(routes.ErrorController.technicalDifficulties())
-            }
-        }
+    .async { implicit request =>
+      request.userAnswers.status match {
+        case SubmissionState.GuaranteeAmendment | SubmissionState.Amendment =>
+          connector.submitAmendment(lrn.value).map {
+            case response if is2xx(response.status) =>
+              Redirect(controllers.routes.DeclarationSubmittedController.departureAmendmentSubmitted(lrn))
+            case e =>
+              logger.error(s"TaskListController:onSubmit:IE013:$lrn: ${e.status}")
+              Redirect(routes.ErrorController.technicalDifficulties())
+          }
+        case _ =>
+          connector.submit(lrn.value).map {
+            case response if is2xx(response.status) =>
+              Redirect(controllers.routes.DeclarationSubmittedController.departureDeclarationSubmitted(lrn))
+            case e =>
+              logger.error(s"TaskListController:onSubmit:IE015:$lrn: ${e.status}")
+              Redirect(routes.ErrorController.technicalDifficulties())
+          }
+      }
     }
+
 }

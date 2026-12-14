@@ -30,7 +30,7 @@ import scala.concurrent.Future
 // NOTE: There should be changes to bootstrap to make this easier, the API in bootstrap should allow a `Future[Html]` rather than just an `Html`
 @Singleton
 class ErrorHandler @Inject() (
-  val messagesApi: MessagesApi
+    val messagesApi: MessagesApi
 ) extends HttpErrorHandler
     with I18nSupport
     with Logging {
@@ -72,4 +72,5 @@ class ErrorHandler @Inject() (
       ),
       ex
     )
+
 }

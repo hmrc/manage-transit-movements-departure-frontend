@@ -27,20 +27,20 @@ class DepartureMessagesSpec extends SpecBase with ScalaCheckPropertyChecks with 
     "must deserialise" - {
       "when json contains list of messages" in {
         val json = Json.parse(s"""
-             |{
-             |  "messages" : [
-             |    {
-             |      "type" : "IE015"
-             |    },
-             |    {
-             |      "type" : "IE928"
-             |    },
-             |    {
-             |      "type" : "IE028"
-             |    }
-             |  ]
-             |}
-             |""".stripMargin)
+                                 |{
+                                 |  "messages" : [
+                                 |    {
+                                 |      "type" : "IE015"
+                                 |    },
+                                 |    {
+                                 |      "type" : "IE928"
+                                 |    },
+                                 |    {
+                                 |      "type" : "IE028"
+                                 |    }
+                                 |  ]
+                                 |}
+                                 |""".stripMargin)
 
         val result = json.validate[DepartureMessages]
 
@@ -59,10 +59,10 @@ class DepartureMessagesSpec extends SpecBase with ScalaCheckPropertyChecks with 
     "must fail to deserialise" - {
       "when json is in unexpected shape" in {
         val json = Json.parse("""
-            |{
-            |  "foo" : "bar"
-            |}
-            |""".stripMargin)
+                                |{
+                                |  "foo" : "bar"
+                                |}
+                                |""".stripMargin)
 
         val result = json.validate[DepartureMessages]
 
@@ -82,24 +82,21 @@ class DepartureMessagesSpec extends SpecBase with ScalaCheckPropertyChecks with 
       )
 
       "must return true" - {
-        "when checking if messages contains IE015" in {
+        "when checking if messages contains IE015" in
           messages.contains("IE015").mustEqual(true)
-        }
 
-        "when checking if messages contains IE928" in {
+        "when checking if messages contains IE928" in
           messages.contains("IE928").mustEqual(true)
-        }
 
-        "when checking if messages contains IE028" in {
+        "when checking if messages contains IE028" in
           messages.contains("IE028").mustEqual(true)
-        }
       }
 
       "must return false" - {
-        "when given message type doesn't exist in list of messages" in {
+        "when given message type doesn't exist in list of messages" in
           messages.contains("IE029").mustEqual(false)
-        }
       }
     }
   }
+
 }

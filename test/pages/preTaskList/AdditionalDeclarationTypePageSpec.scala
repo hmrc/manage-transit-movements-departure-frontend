@@ -29,4 +29,5 @@ class AdditionalDeclarationTypePageSpec extends PageBehaviours {
 
     beRemovable[AdditionalDeclarationType](AdditionalDeclarationTypePage)
   }
+
 }

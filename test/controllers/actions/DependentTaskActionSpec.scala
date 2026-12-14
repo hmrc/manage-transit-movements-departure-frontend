@@ -29,7 +29,11 @@ import viewModels.taskList.{PreTaskListTask, TaskStatus}
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
-class DependentTaskActionSpec extends SpecBase with ScalaCheckPropertyChecks with Generators with UserAnswersSpecHelper {
+class DependentTaskActionSpec
+    extends SpecBase
+    with ScalaCheckPropertyChecks
+    with Generators
+    with UserAnswersSpecHelper {
 
   def harness(tasks: Map[String, TaskStatus]): Future[Result] = {
 
@@ -58,15 +62,14 @@ class DependentTaskActionSpec extends SpecBase with ScalaCheckPropertyChecks wit
       redirectLocation(result) must not be defined
     }
 
-    "return to LRN page if pre- task list is incomplete" in {
-      forAll(arbitrary[TaskStatus](arbitraryIncompleteTaskStatus)) {
-        taskStatus =>
-          val tasks  = Map(PreTaskListTask.section -> taskStatus)
-          val result = harness(tasks)
-          status(result) mustEqual SEE_OTHER
-          redirectLocation(result).value mustEqual
-            controllers.preTaskList.routes.LocalReferenceNumberController.onPageReload(lrn).url
+    "return to LRN page if pre- task list is incomplete" in
+      forAll(arbitrary[TaskStatus](arbitraryIncompleteTaskStatus)) { taskStatus =>
+        val tasks  = Map(PreTaskListTask.section -> taskStatus)
+        val result = harness(tasks)
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual
+          controllers.preTaskList.routes.LocalReferenceNumberController.onPageReload(lrn).url
       }
-    }
   }
+
 }

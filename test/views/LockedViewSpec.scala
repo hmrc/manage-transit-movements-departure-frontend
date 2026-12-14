@@ -29,13 +29,18 @@ class LockedViewSpec extends ViewBehaviours {
 
   override val prefix: String = "locked"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("p", "Another person from your organisation is currently working on this declaration. You cannot open it until they’re finished.")
+  behave.like(
+    pageWithContent(
+      "p",
+      "Another person from your organisation is currently working on this declaration. You cannot open it until they’re finished."
+    )
+  )
 
-  behave like pageWithSubmitButton("Return to drafts")
+  behave.like(pageWithSubmitButton("Return to drafts"))
 }

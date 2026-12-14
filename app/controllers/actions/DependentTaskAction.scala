@@ -36,9 +36,14 @@ class DependentTaskActionImpl @Inject() (implicit val executionContext: Executio
     if (isTaskCompleted(PreTaskListTask.section)) {
       Future.successful(None)
     } else {
-      Future.successful(Option(Redirect(controllers.preTaskList.routes.LocalReferenceNumberController.onPageReload(request.userAnswers.lrn))))
+      Future.successful(
+        Option(
+          Redirect(controllers.preTaskList.routes.LocalReferenceNumberController.onPageReload(request.userAnswers.lrn))
+        )
+      )
     }
   }
+
 }
 
 trait DependentTaskAction extends ActionFilter[DataRequest]

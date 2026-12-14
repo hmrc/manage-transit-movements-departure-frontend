@@ -22,13 +22,13 @@ import pages.preTaskList.*
 import pages.sections.{PreTaskListSection, Section}
 
 case class PreTaskListDomain(
-  localReferenceNumber: LocalReferenceNumber,
-  additionalDeclarationType: String,
-  officeOfDeparture: CustomsOffice,
-  procedureType: ProcedureType,
-  declarationType: DeclarationType,
-  tirCarnetReference: Option[String],
-  securityDetailsType: SecurityType
+    localReferenceNumber: LocalReferenceNumber,
+    additionalDeclarationType: String,
+    officeOfDeparture: CustomsOffice,
+    procedureType: ProcedureType,
+    declarationType: DeclarationType,
+    tirCarnetReference: Option[String],
+    securityDetailsType: SecurityType
 ) extends JourneyDomainModel {
 
   override def page: Option[Section[?]] = Some(PreTaskListSection)
@@ -37,9 +37,7 @@ case class PreTaskListDomain(
 object PreTaskListDomain {
 
   private val localReferenceNumberReader: Read[LocalReferenceNumber] =
-    UserAnswersReader.success {
-      (ua: UserAnswers) => ua.lrn
-    }
+    UserAnswersReader.success((ua: UserAnswers) => ua.lrn)
 
   private val tirCarnetReferenceReader: Read[Option[String]] =
     DeclarationTypePage.filterOptionalDependent(_.isTIR) {
@@ -48,9 +46,7 @@ object PreTaskListDomain {
 
   private def standardDeclarationReader(preLodgeFlag: Boolean): Read[String] =
     if (preLodgeFlag) {
-      AdditionalDeclarationTypePage.reader.to(
-        x => UserAnswersReader.success(x.code)
-      )
+      AdditionalDeclarationTypePage.reader.to(x => UserAnswersReader.success(x.code))
     } else {
       StandardDeclarationPage.reader
     }

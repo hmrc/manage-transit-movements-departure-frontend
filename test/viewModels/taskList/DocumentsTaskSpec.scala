@@ -65,22 +65,19 @@ class DocumentsTaskSpec extends SpecBase with AppWithDefaultMockFixtures with Sc
   }
 
   "id" - {
-    "must be documents" in {
-      forAll(arbitrary[TaskStatus]) {
-        taskStatus =>
-          val task = DocumentsTask(taskStatus)
-          task.id mustEqual "documents"
+    "must be documents" in
+      forAll(arbitrary[TaskStatus]) { taskStatus =>
+        val task = DocumentsTask(taskStatus)
+        task.id mustEqual "documents"
       }
-    }
   }
 
   "href" - {
-    "must end with /documents/:lrn" in {
-      forAll(arbitrary[TaskStatus]) {
-        taskStatus =>
-          val task = DocumentsTask(taskStatus)
-          task.href(lrn)(frontendAppConfig) must endWith(s"/documents/$lrn")
+    "must end with /documents/:lrn" in
+      forAll(arbitrary[TaskStatus]) { taskStatus =>
+        val task = DocumentsTask(taskStatus)
+        task.href(lrn)(frontendAppConfig) must endWith(s"/documents/$lrn")
       }
-    }
   }
+
 }

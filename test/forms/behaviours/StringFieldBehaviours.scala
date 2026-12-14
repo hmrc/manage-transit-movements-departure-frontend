@@ -23,50 +23,40 @@ import wolfendale.scalacheck.regexp.RegexpGen
 trait StringFieldBehaviours extends FieldBehaviours {
 
   def fieldWithMaxLength(form: Form[?], fieldName: String, maxLength: Int, lengthError: FormError): Unit =
-    s"must not bind strings longer than $maxLength characters" in {
-
-      forAll(stringsLongerThan(maxLength) -> "longString") {
-        string =>
-          val result = form.bind(Map(fieldName -> string)).apply(fieldName)
-          result.errors mustEqual Seq(lengthError)
+    s"must not bind strings longer than $maxLength characters" in
+      forAll(stringsLongerThan(maxLength) -> "longString") { string =>
+        val result = form.bind(Map(fieldName -> string)).apply(fieldName)
+        result.errors mustEqual Seq(lengthError)
       }
-    }
 
   def fieldWithMaxLength(
-    form: Form[?],
-    fieldName: String,
-    maxLength: Int,
-    lengthError: FormError,
-    gen: Gen[String]
+      form: Form[?],
+      fieldName: String,
+      maxLength: Int,
+      lengthError: FormError,
+      gen: Gen[String]
   ): Unit =
-    s"must not bind strings longer than $maxLength characters" in {
-
-      forAll(gen -> "longString") {
-        string =>
-          val result = form.bind(Map(fieldName -> string)).apply(fieldName)
-          result.errors mustEqual Seq(lengthError)
+    s"must not bind strings longer than $maxLength characters" in
+      forAll(gen -> "longString") { string =>
+        val result = form.bind(Map(fieldName -> string)).apply(fieldName)
+        result.errors mustEqual Seq(lengthError)
       }
-    }
 
   def fieldWithMinLength(form: Form[?], fieldName: String, minLength: Int, lengthError: FormError): Unit =
-    s"must not bind strings shorter than $minLength characters" in {
-
-      forAll(stringsWithLength(minLength - 1) -> "shortString") {
-        string =>
-          val result = form.bind(Map(fieldName -> string)).apply(fieldName)
-          result.errors mustEqual Seq(lengthError)
+    s"must not bind strings shorter than $minLength characters" in
+      forAll(stringsWithLength(minLength - 1) -> "shortString") { string =>
+        val result = form.bind(Map(fieldName -> string)).apply(fieldName)
+        result.errors mustEqual Seq(lengthError)
       }
-    }
 
   def fieldWithInvalidCharacters(form: Form[?], fieldName: String, error: FormError, length: Int = 100): Unit =
     "must not bind strings with invalid characters" in {
 
       val generator: Gen[String] = RegexpGen.from(s"[!£^*(){}_+=:;|`~<>,±üçñèé]{$length}")
 
-      forAll(generator) {
-        invalidString =>
-          val result: Field = form.bind(Map(fieldName -> invalidString)).apply(fieldName)
-          result.errors must contain(error)
+      forAll(generator) { invalidString =>
+        val result: Field = form.bind(Map(fieldName -> invalidString)).apply(fieldName)
+        result.errors must contain(error)
       }
     }
 
@@ -81,14 +71,18 @@ trait StringFieldBehaviours extends FieldBehaviours {
     }
   }
 
-  def stringFieldWithMaximumIntValue(form: Form[?], fieldName: String, max: Int, fieldMax: Int, expectedError: FormError): Unit =
-    s"must not bind values > $max and < $max" in {
-      forAll(positiveIntsMinMax(max, fieldMax)) {
-        number =>
-          val result = form.bind(Map(fieldName -> number.toString)).apply(fieldName)
-          result.errors mustEqual Seq(expectedError)
+  def stringFieldWithMaximumIntValue(
+      form: Form[?],
+      fieldName: String,
+      max: Int,
+      fieldMax: Int,
+      expectedError: FormError
+  ): Unit =
+    s"must not bind values > $max and < $max" in
+      forAll(positiveIntsMinMax(max, fieldMax)) { number =>
+        val result = form.bind(Map(fieldName -> number.toString)).apply(fieldName)
+        result.errors mustEqual Seq(expectedError)
       }
-    }
 
   def stringFieldWithMinimumIntValue(form: Form[?], fieldName: String, min: Int, expectedError: FormError): Unit =
     s"must not bind values < $min" in {
@@ -96,4 +90,5 @@ trait StringFieldBehaviours extends FieldBehaviours {
       val result   = form.bind(Map(fieldName -> testCase.toString)).apply(fieldName)
       result.errors mustEqual Seq(expectedError)
     }
+
 }

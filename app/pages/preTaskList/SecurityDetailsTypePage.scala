@@ -31,4 +31,5 @@ case object SecurityDetailsTypePage extends QuestionPage[SecurityType] {
 
   override def route(userAnswers: UserAnswers, mode: Mode): Option[Call] =
     Some(controllers.preTaskList.routes.SecurityDetailsTypeController.onPageLoad(userAnswers.lrn, mode))
+
 }

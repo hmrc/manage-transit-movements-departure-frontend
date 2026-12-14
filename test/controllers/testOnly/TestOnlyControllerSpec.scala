@@ -54,13 +54,13 @@ class TestOnlyControllerSpec extends SpecBase with AppWithDefaultMockFixtures wi
       "when answers successfully submitted to cache" - {
         "must return Ok" in {
           val json = Json.parse(s"""
-                 |{
-                 |  "lrn" : "$lrn",
-                 |  "eoriNumber" : "eori123",
-                 |  "isSubmitted" : "notSubmitted",
-                 |  "tasks" : {}
-                 |}
-                 |""".stripMargin)
+                                   |{
+                                   |  "lrn" : "$lrn",
+                                   |  "eoriNumber" : "eori123",
+                                   |  "isSubmitted" : "notSubmitted",
+                                   |  "tasks" : {}
+                                   |}
+                                   |""".stripMargin)
 
           when(mockConnector.put(any())(any())).thenReturn(Future.successful(true))
           when(mockConnector.post(any(), any())(any())).thenReturn(Future.successful(true))
@@ -88,13 +88,13 @@ class TestOnlyControllerSpec extends SpecBase with AppWithDefaultMockFixtures wi
       "when PUT fails" - {
         "must return InternalServerError" in {
           val json = Json.parse(s"""
-               |{
-               |  "lrn" : "$lrn",
-               |  "eoriNumber" : "eori123",
-               |  "isSubmitted" : "notSubmitted",
-               |  "tasks" : {}
-               |}
-               |""".stripMargin)
+                                   |{
+                                   |  "lrn" : "$lrn",
+                                   |  "eoriNumber" : "eori123",
+                                   |  "isSubmitted" : "notSubmitted",
+                                   |  "tasks" : {}
+                                   |}
+                                   |""".stripMargin)
 
           when(mockConnector.put(any())(any())).thenReturn(Future.successful(false))
 
@@ -111,13 +111,13 @@ class TestOnlyControllerSpec extends SpecBase with AppWithDefaultMockFixtures wi
       "when POST fails" - {
         "must return InternalServerError" in {
           val json = Json.parse(s"""
-               |{
-               |  "lrn" : "$lrn",
-               |  "eoriNumber" : "eori123",
-               |  "isSubmitted" : "notSubmitted",
-               |  "tasks" : {}
-               |}
-               |""".stripMargin)
+                                   |{
+                                   |  "lrn" : "$lrn",
+                                   |  "eoriNumber" : "eori123",
+                                   |  "isSubmitted" : "notSubmitted",
+                                   |  "tasks" : {}
+                                   |}
+                                   |""".stripMargin)
 
           when(mockConnector.put(any())(any())).thenReturn(Future.successful(false))
           when(mockConnector.post(any(), any())(any())).thenReturn(Future.successful(false))
@@ -145,4 +145,5 @@ class TestOnlyControllerSpec extends SpecBase with AppWithDefaultMockFixtures wi
       }
     }
   }
+
 }

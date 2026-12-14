@@ -26,6 +26,7 @@ case class ItemsTask(status: TaskStatus) extends TaskListTask {
 
   override def href(lrn: LocalReferenceNumber)(implicit config: FrontendAppConfig): String =
     config.itemsFrontendUrl(lrn)
+
 }
 
 object ItemsTask {

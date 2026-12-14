@@ -44,6 +44,7 @@ sealed trait TaskStatus {
         )
       )
     )
+
 }
 
 object TaskStatus {
@@ -109,7 +110,5 @@ object TaskStatus {
       case x                         => JsError(s"$x is not a valid task status")
     }
 
-  implicit val writes: Writes[TaskStatus] = Writes {
-    x => JsString(x.jsonString)
-  }
+  implicit val writes: Writes[TaskStatus] = Writes(x => JsString(x.jsonString))
 }

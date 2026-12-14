@@ -23,7 +23,7 @@ import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import javax.inject.Inject
 
 class RobotBlockController @Inject() (
-  val controllerComponents: MessagesControllerComponents
+    val controllerComponents: MessagesControllerComponents
 ) extends FrontendBaseController
     with I18nSupport {
 
@@ -31,4 +31,5 @@ class RobotBlockController @Inject() (
   def onPageLoad(path: String): Action[AnyContent] = Action {
     Gone
   }
+
 }

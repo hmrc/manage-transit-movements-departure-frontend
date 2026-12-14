@@ -41,8 +41,10 @@ class NewLocalReferenceNumberControllerSpec extends SpecBase with AppWithDefault
   private val oldLrn: LocalReferenceNumber = LocalReferenceNumber("ABCD1234567890123").value
   private val newLrn: LocalReferenceNumber = LocalReferenceNumber("DCBA0987654321321").value
 
-  private lazy val localReferenceNumberOnPageLoad: String = routes.NewLocalReferenceNumberController.onPageLoad(oldLrn).url
-  private lazy val localReferenceNumberOnSubmit: String   = routes.NewLocalReferenceNumberController.onSubmit(oldLrn).url
+  private lazy val localReferenceNumberOnPageLoad: String =
+    routes.NewLocalReferenceNumberController.onPageLoad(oldLrn).url
+
+  private lazy val localReferenceNumberOnSubmit: String = routes.NewLocalReferenceNumberController.onSubmit(oldLrn).url
 
   private lazy val mockDuplicateService: DuplicateService = mock[DuplicateService]
 
@@ -91,8 +93,10 @@ class NewLocalReferenceNumberControllerSpec extends SpecBase with AppWithDefault
     "must create new user answers with old lrn's data" - {
       "and redirect to taskList" in {
 
-        when(mockDuplicateService.doesDraftOrSubmissionExistForLrn(eqTo(newLrn))(any())).thenReturn(Future.successful(false))
-        when(mockDuplicateService.copyUserAnswers(eqTo(oldLrn), eqTo(newLrn))(any())).thenReturn(Future.successful(true))
+        when(mockDuplicateService.doesDraftOrSubmissionExistForLrn(eqTo(newLrn))(any()))
+          .thenReturn(Future.successful(false))
+        when(mockDuplicateService.copyUserAnswers(eqTo(oldLrn), eqTo(newLrn))(any()))
+          .thenReturn(Future.successful(true))
 
         val request = FakeRequest(POST, localReferenceNumberOnSubmit)
           .withFormUrlEncodedBody(("value", newLrn.toString))
@@ -162,4 +166,5 @@ class NewLocalReferenceNumberControllerSpec extends SpecBase with AppWithDefault
       }
     }
   }
+
 }

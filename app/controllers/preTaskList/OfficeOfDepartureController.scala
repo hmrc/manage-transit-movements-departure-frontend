@@ -22,7 +22,12 @@ import forms.SelectableFormProvider.CustomsOfficeFormProvider
 import models.reference.CustomsOffice
 import models.{LocalReferenceNumber, Mode, SelectableList}
 import navigation.{PreTaskListNavigatorProvider, UserAnswersNavigator}
-import pages.preTaskList.{OfficeOfDepartureInCL010Page, OfficeOfDepartureInCL112Page, OfficeOfDepartureInCL147Page, OfficeOfDeparturePage}
+import pages.preTaskList.{
+  OfficeOfDepartureInCL010Page,
+  OfficeOfDepartureInCL112Page,
+  OfficeOfDepartureInCL147Page,
+  OfficeOfDeparturePage
+}
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
@@ -35,16 +40,16 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class OfficeOfDepartureController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigatorProvider: PreTaskListNavigatorProvider,
-  actions: Actions,
-  checkIfPreTaskListAlreadyCompleted: PreTaskListCompletedAction,
-  formProvider: CustomsOfficeFormProvider,
-  customsOfficesService: CustomsOfficesService,
-  countriesService: CountriesService,
-  val controllerComponents: MessagesControllerComponents,
-  view: OfficeOfDepartureView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigatorProvider: PreTaskListNavigatorProvider,
+    actions: Actions,
+    checkIfPreTaskListAlreadyCompleted: PreTaskListCompletedAction,
+    formProvider: CustomsOfficeFormProvider,
+    customsOfficesService: CustomsOfficesService,
+    countriesService: CountriesService,
+    val controllerComponents: MessagesControllerComponents,
+    view: OfficeOfDepartureView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -55,47 +60,43 @@ class OfficeOfDepartureController @Inject() (
   def onPageLoad(lrn: LocalReferenceNumber, mode: Mode): Action[AnyContent] = actions
     .requireData(lrn)
     .andThen(checkIfPreTaskListAlreadyCompleted)
-    .async {
-      implicit request =>
-        customsOfficesService.getCustomsOfficesOfDeparture.map {
-          customsOfficeList =>
-            val preparedForm = request.userAnswers.get(OfficeOfDeparturePage) match {
-              case None        => form(customsOfficeList)
-              case Some(value) => form(customsOfficeList).fill(value)
-            }
-
-            Ok(view(preparedForm, lrn, customsOfficeList.values, mode))
+    .async { implicit request =>
+      customsOfficesService.getCustomsOfficesOfDeparture.map { customsOfficeList =>
+        val preparedForm = request.userAnswers.get(OfficeOfDeparturePage) match {
+          case None        => form(customsOfficeList)
+          case Some(value) => form(customsOfficeList).fill(value)
         }
+
+        Ok(view(preparedForm, lrn, customsOfficeList.values, mode))
+      }
     }
 
   def onSubmit(lrn: LocalReferenceNumber, mode: Mode): Action[AnyContent] = actions
     .requireData(lrn)
     .andThen(checkIfPreTaskListAlreadyCompleted)
-    .async {
-      implicit request =>
-        customsOfficesService.getCustomsOfficesOfDeparture.flatMap {
-          customsOfficeList =>
-            form(customsOfficeList)
-              .bindFromRequest()
-              .fold(
-                formWithErrors => Future.successful(BadRequest(view(formWithErrors, lrn, customsOfficeList.values, mode))),
-                value => {
-                  val navigator: UserAnswersNavigator = navigatorProvider(mode)
-                  for {
-                    isInCL112 <- countriesService.isInCL112(value)
-                    isInCL147 <- countriesService.isInCL147(value)
-                    isInCL010 <- countriesService.isInCL010(value)
-                    result <- OfficeOfDeparturePage
-                      .writeToUserAnswers(value)
-                      .appendValue(OfficeOfDepartureInCL112Page, isInCL112)
-                      .appendValue(OfficeOfDepartureInCL147Page, isInCL147)
-                      .appendValue(OfficeOfDepartureInCL010Page, isInCL010)
-                      .writeToSession(sessionRepository)
-                      .navigateWith(navigator)
-                  } yield result
-                }
-              )
-        }
+    .async { implicit request =>
+      customsOfficesService.getCustomsOfficesOfDeparture.flatMap { customsOfficeList =>
+        form(customsOfficeList)
+          .bindFromRequest()
+          .fold(
+            formWithErrors => Future.successful(BadRequest(view(formWithErrors, lrn, customsOfficeList.values, mode))),
+            value => {
+              val navigator: UserAnswersNavigator = navigatorProvider(mode)
+              for {
+                isInCL112 <- countriesService.isInCL112(value)
+                isInCL147 <- countriesService.isInCL147(value)
+                isInCL010 <- countriesService.isInCL010(value)
+                result <- OfficeOfDeparturePage
+                  .writeToUserAnswers(value)
+                  .appendValue(OfficeOfDepartureInCL112Page, isInCL112)
+                  .appendValue(OfficeOfDepartureInCL147Page, isInCL147)
+                  .appendValue(OfficeOfDepartureInCL010Page, isInCL010)
+                  .writeToSession(sessionRepository)
+                  .navigateWith(navigator)
+              } yield result
+            }
+          )
+      }
     }
 
 }

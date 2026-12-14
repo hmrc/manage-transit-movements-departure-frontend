@@ -35,15 +35,15 @@ import views.html.preTaskList.CheckYourAnswersView
 import scala.concurrent.ExecutionContext
 
 class CheckYourAnswersController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  val frontendAppConfig: FrontendAppConfig,
-  actions: Actions,
-  checkIfPreTaskListAlreadyCompleted: PreTaskListCompletedAction,
-  val controllerComponents: MessagesControllerComponents,
-  view: CheckYourAnswersView,
-  viewModelProvider: PreTaskListViewModelProvider,
-  sessionService: SessionService
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    val frontendAppConfig: FrontendAppConfig,
+    actions: Actions,
+    checkIfPreTaskListAlreadyCompleted: PreTaskListCompletedAction,
+    val controllerComponents: MessagesControllerComponents,
+    view: CheckYourAnswersView,
+    viewModelProvider: PreTaskListViewModelProvider,
+    sessionService: SessionService
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport
@@ -51,28 +51,32 @@ class CheckYourAnswersController @Inject() (
 
   def onPageLoad(lrn: LocalReferenceNumber): Action[AnyContent] = actions
     .requireData(lrn)
-    .andThen(checkIfPreTaskListAlreadyCompleted) {
-      implicit request =>
-        UserAnswersReader[PreTaskListDomain](frontendAppConfig.isPreLodgeEnabled).run(request.userAnswers) match {
-          case Left(ReaderError(page, _, _)) =>
-            logger.warn(s"[preTaskList.CheckYourAnswersController][$lrn] Shouldn't be here yet. Redirecting to ${page.path}")
-            Redirect(page.route(request.userAnswers, NormalMode).getOrElse(controllers.routes.ErrorController.technicalDifficulties()))
-          case _ =>
-            val section = viewModelProvider.apply(request.userAnswers).section
-            Ok(view(lrn, Seq(section)))
-        }
+    .andThen(checkIfPreTaskListAlreadyCompleted) { implicit request =>
+      UserAnswersReader[PreTaskListDomain](frontendAppConfig.isPreLodgeEnabled).run(request.userAnswers) match {
+        case Left(ReaderError(page, _, _)) =>
+          logger.warn(
+            s"[preTaskList.CheckYourAnswersController][$lrn] Shouldn't be here yet. Redirecting to ${page.path}"
+          )
+          Redirect(
+            page
+              .route(request.userAnswers, NormalMode)
+              .getOrElse(controllers.routes.ErrorController.technicalDifficulties())
+          )
+        case _ =>
+          val section = viewModelProvider.apply(request.userAnswers).section
+          Ok(view(lrn, Seq(section)))
+      }
     }
 
   def onSubmit(lrn: LocalReferenceNumber): Action[AnyContent] = actions
     .requireData(lrn)
     .andThen(checkIfPreTaskListAlreadyCompleted)
-    .async {
-      implicit request =>
-        PreTaskListSection
-          .updateTask(frontendAppConfig.isPreLodgeEnabled)
-          .writeToSession(sessionRepository)
-          .navigateTo(controllers.routes.TaskListController.onPageLoad(lrn))
-          .map(sessionService.remove(_))
+    .async { implicit request =>
+      PreTaskListSection
+        .updateTask(frontendAppConfig.isPreLodgeEnabled)
+        .writeToSession(sessionRepository)
+        .navigateTo(controllers.routes.TaskListController.onPageLoad(lrn))
+        .map(sessionService.remove(_))
     }
 
 }

@@ -19,11 +19,11 @@ package models.reference
 import cats.Order
 import models.{DynamicEnumerableType, Radioable}
 import play.api.libs.functional.syntax.toFunctionalBuilderOps
-import play.api.libs.json.{__, Format, Json, Reads}
+import play.api.libs.json.{Format, Json, Reads, __}
 
 case class AdditionalDeclarationType(
-  code: String,
-  description: String
+    code: String,
+    description: String
 ) extends Radioable[AdditionalDeclarationType] {
 
   override def toString: String = s"$code - $description"
@@ -34,12 +34,11 @@ case class AdditionalDeclarationType(
 object AdditionalDeclarationType extends DynamicEnumerableType[AdditionalDeclarationType] {
 
   val reads: Reads[AdditionalDeclarationType] =
-    (
-      (__ \ "key").read[String] and
-        (__ \ "value").read[String]
-    )(AdditionalDeclarationType.apply)
+    (__ \ "key").read[String].and((__ \ "value").read[String])(AdditionalDeclarationType.apply)
 
   implicit val format: Format[AdditionalDeclarationType] = Json.format[AdditionalDeclarationType]
 
-  implicit val order: Order[AdditionalDeclarationType] = (x: AdditionalDeclarationType, y: AdditionalDeclarationType) => (x, y).compareBy(_.code)
+  implicit val order: Order[AdditionalDeclarationType] = (x: AdditionalDeclarationType, y: AdditionalDeclarationType) =>
+    (x, y).compareBy(_.code)
+
 }

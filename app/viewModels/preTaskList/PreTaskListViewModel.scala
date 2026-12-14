@@ -44,5 +44,7 @@ object PreTaskListViewModel {
 
       new PreTaskListViewModel(Section(rows))
     }
+
   }
+
 }

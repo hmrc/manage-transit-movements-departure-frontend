@@ -27,15 +27,15 @@ class SessionExpiredViewSpec extends ViewBehaviours {
 
   override val prefix: String = "session_expired"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithoutBackLink()
+  behave.like(pageWithoutBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("p", "We saved your answers. They will be available for 30 days.")
+  behave.like(pageWithContent("p", "We saved your answers. They will be available for 30 days."))
 
-  behave like pageWithContent("p", "Sign in to view and send your declaration.")
+  behave.like(pageWithContent("p", "Sign in to view and send your declaration."))
 
-  behave like pageWithSubmitButton("Sign in")
+  behave.like(pageWithSubmitButton("Sign in"))
 }

@@ -32,4 +32,5 @@ case object AdditionalDeclarationTypePage extends QuestionPage[AdditionalDeclara
 
   override def route(userAnswers: UserAnswers, mode: Mode): Option[Call] =
     Some(routes.AdditionalDeclarationTypeController.onPageLoad(userAnswers.lrn, mode))
+
 }
