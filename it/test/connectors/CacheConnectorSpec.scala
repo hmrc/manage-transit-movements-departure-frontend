@@ -189,17 +189,14 @@ class CacheConnectorSpec extends ItSpecBase with WireMockServerHandler with Scal
         result mustEqual LockCheck.Locked
       }
 
-      "return LockCheckFailure for other 4xx/5xx responses" in {
+      "return LockCheckFailure for other 4xx/5xx responses" in
+        forAll(Gen.choose(400: Int, 599: Int).retryUntil(_ != LOCKED)) { errorStatus =>
+          server.stubFor(get(urlEqualTo(url)).willReturn(aResponse().withStatus(errorStatus)))
 
-        forAll(Gen.choose(400: Int, 599: Int).retryUntil(_ != LOCKED)) {
-          errorStatus =>
-            server.stubFor(get(urlEqualTo(url)).willReturn(aResponse().withStatus(errorStatus)))
+          val result: LockCheck = await(connector.checkLock(userAnswers))
 
-            val result: LockCheck = await(connector.checkLock(userAnswers))
-
-            result mustEqual LockCheck.LockCheckFailure
+          result mustEqual LockCheck.LockCheckFailure
         }
-      }
     }
 
     "deleteLock" - {
@@ -219,16 +216,15 @@ class CacheConnectorSpec extends ItSpecBase with WireMockServerHandler with Scal
         val errorResponses: Gen[Int] = Gen
           .chooseNum(400: Int, 599: Int)
 
-        forAll(errorResponses) {
-          error =>
-            server.stubFor(
-              delete(urlEqualTo(url))
-                .willReturn(aResponse().withStatus(error))
-            )
+        forAll(errorResponses) { error =>
+          server.stubFor(
+            delete(urlEqualTo(url))
+              .willReturn(aResponse().withStatus(error))
+          )
 
-            val result: Boolean = await(connector.deleteLock(userAnswers))
+          val result: Boolean = await(connector.deleteLock(userAnswers))
 
-            result mustEqual false
+          result mustEqual false
         }
       }
     }
@@ -250,16 +246,15 @@ class CacheConnectorSpec extends ItSpecBase with WireMockServerHandler with Scal
         val errorResponses: Gen[Int] = Gen
           .chooseNum(400: Int, 599: Int)
 
-        forAll(errorResponses) {
-          error =>
-            server.stubFor(
-              delete(urlEqualTo(url))
-                .willReturn(aResponse().withStatus(error))
-            )
+        forAll(errorResponses) { error =>
+          server.stubFor(
+            delete(urlEqualTo(url))
+              .willReturn(aResponse().withStatus(error))
+          )
 
-            val result: Boolean = await(connector.delete(userAnswers.lrn))
+          val result: Boolean = await(connector.delete(userAnswers.lrn))
 
-            result mustEqual false
+          result mustEqual false
         }
       }
     }
@@ -417,21 +412,19 @@ class CacheConnectorSpec extends ItSpecBase with WireMockServerHandler with Scal
         )
       }
 
-      "must return empty list when status is NoContent or NotFound" in {
-        forAll(Gen.oneOf(204: Int, 404: Int)) {
-          status =>
-            server.stubFor(
-              get(urlEqualTo(url))
-                .willReturn(aResponse.withStatus(status))
-            )
+      "must return empty list when status is NoContent or NotFound" in
+        forAll(Gen.oneOf(204: Int, 404: Int)) { status =>
+          server.stubFor(
+            get(urlEqualTo(url))
+              .willReturn(aResponse.withStatus(status))
+          )
 
-            val result: DepartureMessages = await(connector.getMessages(lrn))
+          val result: DepartureMessages = await(connector.getMessages(lrn))
 
-            result mustEqual DepartureMessages(
-              Seq.empty[DepartureMessage]
-            )
+          result mustEqual DepartureMessages(
+            Seq.empty[DepartureMessage]
+          )
         }
-      }
     }
 
     "copy" - {
@@ -467,4 +460,5 @@ class CacheConnectorSpec extends ItSpecBase with WireMockServerHandler with Scal
       }
     }
   }
+
 }

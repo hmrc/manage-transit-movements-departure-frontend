@@ -31,9 +31,9 @@ class TaskListViewSpec extends TaskListViewBehaviours {
   override def view: HtmlFormat.Appendable = applyView(tasks, submissionState, expiryInDays)
 
   private def applyView(
-    tasks: Seq[TaskListTask],
-    submissionState: SubmissionState.Value,
-    expiryInDays: Long
+      tasks: Seq[TaskListTask],
+      submissionState: SubmissionState.Value,
+      expiryInDays: Long
   ): HtmlFormat.Appendable = {
     val viewModel = TaskListViewModel(tasks, submissionState)
     injector.instanceOf[TaskListView].apply(lrn, viewModel, expiryInDays)(fakeRequest, messages)
@@ -41,27 +41,31 @@ class TaskListViewSpec extends TaskListViewBehaviours {
 
   override val prefix: String = "taskList"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithoutBackLink()
+  behave.like(pageWithoutBackLink())
 
-  behave like pageWithCaption(s"LRN: $lrn", "This declaration is")
+  behave.like(pageWithCaption(s"LRN: $lrn", "This declaration is"))
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("p", "You must complete each section before you can send your declaration.")
+  behave.like(pageWithContent("p", "You must complete each section before you can send your declaration."))
 
-  behave like pageWithTaskList(lrn)
+  behave.like(pageWithTaskList(lrn))
 
-  behave like pageWithLink(
-    "transit-movements",
-    "Back to transit movements",
-    frontendAppConfig.serviceUrl
+  behave.like(
+    pageWithLink(
+      "transit-movements",
+      "Back to transit movements",
+      frontendAppConfig.serviceUrl
+    )
   )
 
-  behave like pageWithContent(
-    "p",
-    s"You can save your declaration and come back later. You have $expiryInDays days left to complete it before your answers are deleted."
+  behave.like(
+    pageWithContent(
+      "p",
+      s"You can save your declaration and come back later. You have $expiryInDays days left to complete it before your answers are deleted."
+    )
   )
 
   "when there are errors" - {
@@ -72,10 +76,10 @@ class TaskListViewSpec extends TaskListViewBehaviours {
       val view = applyView(tasks, SubmissionState.RejectedPendingChanges, expiryInDays)
       val doc  = parseView(view)
 
-      behave like pageWithContent(doc, "p", "Amend the relevant sections and resend the declaration.")
-      behave like pageWithoutContent(doc, "p", "You must complete each section before you can send your declaration.")
+      behave.like(pageWithContent(doc, "p", "Amend the relevant sections and resend the declaration."))
+      behave.like(pageWithoutContent(doc, "p", "You must complete each section before you can send your declaration."))
 
-      behave like pageWithSubmitButton(doc, "Confirm and resend")
+      behave.like(pageWithSubmitButton(doc, "Confirm and resend"))
     }
 
     "when not all tasks completed" - {
@@ -84,10 +88,10 @@ class TaskListViewSpec extends TaskListViewBehaviours {
       val view = applyView(tasks, SubmissionState.RejectedPendingChanges, expiryInDays)
       val doc  = parseView(view)
 
-      behave like pageWithContent(doc, "p", "Amend the relevant sections and resend the declaration.")
-      behave like pageWithoutContent(doc, "p", "You must complete each section before you can send your declaration.")
+      behave.like(pageWithContent(doc, "p", "Amend the relevant sections and resend the declaration."))
+      behave.like(pageWithoutContent(doc, "p", "You must complete each section before you can send your declaration."))
 
-      behave like pageWithoutSubmitButton(doc)
+      behave.like(pageWithoutSubmitButton(doc))
     }
 
     "when a task is amended" - {
@@ -95,11 +99,17 @@ class TaskListViewSpec extends TaskListViewBehaviours {
 
       val view = applyView(tasks, SubmissionState.Amendment, expiryInDays)
       val doc  = parseView(view)
-      behave like pageWithContent(doc, "p", "Amend the relevant sections and resend the declaration.")
-      behave like pageWithContent(doc, "h2", "Send your amended departure declaration")
-      behave like pageWithContent(doc, "p", "By sending this, you are confirming that these details are correct to the best of your knowledge.")
+      behave.like(pageWithContent(doc, "p", "Amend the relevant sections and resend the declaration."))
+      behave.like(pageWithContent(doc, "h2", "Send your amended departure declaration"))
+      behave.like(
+        pageWithContent(
+          doc,
+          "p",
+          "By sending this, you are confirming that these details are correct to the best of your knowledge."
+        )
+      )
 
-      behave like pageWithSubmitButton(doc, "Confirm and resend")
+      behave.like(pageWithSubmitButton(doc, "Confirm and resend"))
 
     }
   }
@@ -112,11 +122,17 @@ class TaskListViewSpec extends TaskListViewBehaviours {
       val view = applyView(tasks, SubmissionState.NotSubmitted, expiryInDays)
       val doc  = parseView(view)
 
-      behave like pageWithContent(doc, "h2", "Send your departure declaration")
+      behave.like(pageWithContent(doc, "h2", "Send your departure declaration"))
 
-      behave like pageWithContent(doc, "p", "By sending this, you are confirming that these details are correct to the best of your knowledge.")
+      behave.like(
+        pageWithContent(
+          doc,
+          "p",
+          "By sending this, you are confirming that these details are correct to the best of your knowledge."
+        )
+      )
 
-      behave like pageWithSubmitButton(doc, "Confirm and send")
+      behave.like(pageWithSubmitButton(doc, "Confirm and send"))
     }
 
     "when not all tasks completed" - {
@@ -125,11 +141,18 @@ class TaskListViewSpec extends TaskListViewBehaviours {
       val view = applyView(tasks, SubmissionState.NotSubmitted, expiryInDays)
       val doc  = parseView(view)
 
-      behave like pageWithoutContent(doc, "h2", "Send your departure declaration")
+      behave.like(pageWithoutContent(doc, "h2", "Send your departure declaration"))
 
-      behave like pageWithoutContent(doc, "p", "By sending this, you are confirming that these details are correct to the best of your knowledge.")
+      behave.like(
+        pageWithoutContent(
+          doc,
+          "p",
+          "By sending this, you are confirming that these details are correct to the best of your knowledge."
+        )
+      )
 
-      behave like pageWithoutSubmitButton(doc)
+      behave.like(pageWithoutSubmitButton(doc))
     }
   }
+
 }

@@ -46,7 +46,8 @@ class AdditionalDeclarationTypeControllerSpec extends SpecBase with AppWithDefau
 
   private lazy val additionalDeclarationTypeRoute = routes.AdditionalDeclarationTypeController.onPageLoad(lrn, mode).url
 
-  private val mockAdditionalDeclarationTypesService: AdditionalDeclarationTypesService = mock[AdditionalDeclarationTypesService]
+  private val mockAdditionalDeclarationTypesService: AdditionalDeclarationTypesService =
+    mock[AdditionalDeclarationTypesService]
 
   override def guiceApplicationBuilder(): GuiceApplicationBuilder =
     super
@@ -58,7 +59,8 @@ class AdditionalDeclarationTypeControllerSpec extends SpecBase with AppWithDefau
   override def beforeEach(): Unit = {
     super.beforeEach()
     reset(mockAdditionalDeclarationTypesService)
-    when(mockAdditionalDeclarationTypesService.getAdditionalDeclarationTypes()(any())).thenReturn(Future.successful(adts))
+    when(mockAdditionalDeclarationTypesService.getAdditionalDeclarationTypes()(any()))
+      .thenReturn(Future.successful(adts))
   }
 
   "AdditionalDeclarationType Controller when preLodge is true" - {
@@ -124,7 +126,7 @@ class AdditionalDeclarationTypeControllerSpec extends SpecBase with AppWithDefau
 
       setExistingUserAnswers(emptyUserAnswers)
 
-      val request   = FakeRequest(POST, additionalDeclarationTypeRoute).withFormUrlEncodedBody(("value", "invalid value"))
+      val request = FakeRequest(POST, additionalDeclarationTypeRoute).withFormUrlEncodedBody(("value", "invalid value"))
       val boundForm = form.bind(Map("value" -> "invalid value"))
 
       val result = route(app, request).value
@@ -184,7 +186,9 @@ class AdditionalDeclarationTypeControllerSpec extends SpecBase with AppWithDefau
 
         status(result) mustEqual SEE_OTHER
 
-        redirectLocation(result).value mustEqual controllers.preTaskList.routes.StandardDeclarationController.onPageLoad(lrn).url
+        redirectLocation(result).value mustEqual controllers.preTaskList.routes.StandardDeclarationController
+          .onPageLoad(lrn)
+          .url
       }
 
     }
@@ -207,10 +211,13 @@ class AdditionalDeclarationTypeControllerSpec extends SpecBase with AppWithDefau
 
         status(result) mustEqual SEE_OTHER
 
-        redirectLocation(result).value mustEqual controllers.preTaskList.routes.StandardDeclarationController.onPageLoad(lrn).url
+        redirectLocation(result).value mustEqual controllers.preTaskList.routes.StandardDeclarationController
+          .onPageLoad(lrn)
+          .url
       }
 
     }
 
   }
+
 }

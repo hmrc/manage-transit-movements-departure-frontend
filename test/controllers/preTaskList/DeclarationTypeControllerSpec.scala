@@ -154,4 +154,5 @@ class DeclarationTypeControllerSpec extends SpecBase with AppWithDefaultMockFixt
       redirectLocation(result).value mustEqual controllers.routes.SessionExpiredController.onPageLoad(Some(lrn)).url
     }
   }
+
 }

@@ -35,16 +35,16 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class DeclarationTypeController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigatorProvider: PreTaskListNavigatorProvider,
-  actions: Actions,
-  checkIfPreTaskListAlreadyCompleted: PreTaskListCompletedAction,
-  getMandatoryPage: SpecificDataRequiredActionProvider,
-  formProvider: EnumerableFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: DeclarationTypeView,
-  service: DeclarationTypesService
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigatorProvider: PreTaskListNavigatorProvider,
+    actions: Actions,
+    checkIfPreTaskListAlreadyCompleted: PreTaskListCompletedAction,
+    getMandatoryPage: SpecificDataRequiredActionProvider,
+    formProvider: EnumerableFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: DeclarationTypeView,
+    service: DeclarationTypesService
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -57,17 +57,15 @@ class DeclarationTypeController @Inject() (
     .andThen(checkIfPreTaskListAlreadyCompleted)
     .andThen(getMandatoryPage.getFirst(OfficeOfDeparturePage))
     .andThen(getMandatoryPage.getSecond(ProcedureTypePage))
-    .async {
-      implicit request =>
-        service.getDeclarationTypes(request.arg._1, request.arg._2).map {
-          declarationTypes =>
-            val preparedForm = request.userAnswers.get(DeclarationTypePage) match {
-              case None        => form(declarationTypes)
-              case Some(value) => form(declarationTypes).fill(value)
-            }
-
-            Ok(view(preparedForm, declarationTypes, lrn, mode))
+    .async { implicit request =>
+      service.getDeclarationTypes(request.arg._1, request.arg._2).map { declarationTypes =>
+        val preparedForm = request.userAnswers.get(DeclarationTypePage) match {
+          case None        => form(declarationTypes)
+          case Some(value) => form(declarationTypes).fill(value)
         }
+
+        Ok(view(preparedForm, declarationTypes, lrn, mode))
+      }
     }
 
   def onSubmit(lrn: LocalReferenceNumber, mode: Mode): Action[AnyContent] = actions
@@ -75,19 +73,18 @@ class DeclarationTypeController @Inject() (
     .andThen(checkIfPreTaskListAlreadyCompleted)
     .andThen(getMandatoryPage.getFirst(OfficeOfDeparturePage))
     .andThen(getMandatoryPage.getSecond(ProcedureTypePage))
-    .async {
-      implicit request =>
-        service.getDeclarationTypes(request.arg._1, request.arg._2).flatMap {
-          declarationTypes =>
-            form(declarationTypes)
-              .bindFromRequest()
-              .fold(
-                formWithErrors => Future.successful(BadRequest(view(formWithErrors, declarationTypes, lrn, mode))),
-                value => {
-                  val navigator: UserAnswersNavigator = navigatorProvider(mode)
-                  DeclarationTypePage.writeToUserAnswers(value).writeToSession(sessionRepository).navigateWith(navigator)
-                }
-              )
-        }
+    .async { implicit request =>
+      service.getDeclarationTypes(request.arg._1, request.arg._2).flatMap { declarationTypes =>
+        form(declarationTypes)
+          .bindFromRequest()
+          .fold(
+            formWithErrors => Future.successful(BadRequest(view(formWithErrors, declarationTypes, lrn, mode))),
+            value => {
+              val navigator: UserAnswersNavigator = navigatorProvider(mode)
+              DeclarationTypePage.writeToUserAnswers(value).writeToSession(sessionRepository).navigateWith(navigator)
+            }
+          )
+      }
     }
+
 }

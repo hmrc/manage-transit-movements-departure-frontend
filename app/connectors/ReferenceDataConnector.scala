@@ -34,7 +34,9 @@ import scala.concurrent.{ExecutionContext, Future}
 
 class ReferenceDataConnector @Inject() (config: FrontendAppConfig, http: HttpClientV2) extends Logging {
 
-  private def get[T](url: URL)(implicit ec: ExecutionContext, hc: HeaderCarrier, reads: HttpReads[Responses[T]]): Future[Responses[T]] =
+  private def get[T](
+      url: URL
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier, reads: HttpReads[Responses[T]]): Future[Responses[T]] =
     http
       .get(url)
       .setHeader(
@@ -43,35 +45,43 @@ class ReferenceDataConnector @Inject() (config: FrontendAppConfig, http: HttpCli
       )
       .execute[Responses[T]]
 
-  private def getOne[T](url: URL)(implicit ec: ExecutionContext, hc: HeaderCarrier, reads: HttpReads[Responses[T]]): Future[Response[T]] =
+  private def getOne[T](
+      url: URL
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier, reads: HttpReads[Responses[T]]): Future[Response[T]] =
     get[T](url).map(_.map(_.head))
 
-  def getCountryCodeCommunityCountry(countryId: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[Country]] = {
-    val queryParameters                = Country.queryParameters(countryId)
-    val url                            = url"${config.customsReferenceDataUrl}/lists/CountryCodesCommunity?$queryParameters"
+  def getCountryCodeCommunityCountry(
+      countryId: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[Country]] = {
+    val queryParameters = Country.queryParameters(countryId)
+    val url             = url"${config.customsReferenceDataUrl}/lists/CountryCodesCommunity?$queryParameters"
     implicit val reads: Reads[Country] = Country.reads
     getOne[Country](url)
   }
 
   def getCustomsOfficesOfDepartureForCountry(
-    countryCodes: String*
+      countryCodes: String*
   )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Responses[CustomsOffice]] = {
-    val queryParameters                            = CustomsOffice.queryParameters(roles = Seq("DEP"), countryCodes = countryCodes)
-    val url                                        = url"${config.customsReferenceDataUrl}/lists/CustomsOffices?$queryParameters"
+    val queryParameters = CustomsOffice.queryParameters(roles = Seq("DEP"), countryCodes = countryCodes)
+    val url             = url"${config.customsReferenceDataUrl}/lists/CustomsOffices?$queryParameters"
     implicit val reads: Reads[List[CustomsOffice]] = CustomsOffice.listReads
     get[CustomsOffice](url)
   }
 
-  def getCountryCodesCTCCountry(countryId: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[Country]] = {
+  def getCountryCodesCTCCountry(
+      countryId: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[Country]] = {
     val queryParameters                = Country.queryParameters(countryId)
     val url                            = url"${config.customsReferenceDataUrl}/lists/CountryCodesCTC?$queryParameters"
     implicit val reads: Reads[Country] = Country.reads
     getOne[Country](url)
   }
 
-  def getCountryCustomsSecurityAgreementAreaCountry(countryId: String)(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[Country]] = {
-    val queryParameters                = Country.queryParameters(countryId)
-    val url                            = url"${config.customsReferenceDataUrl}/lists/CountryCustomsSecurityAgreementArea?$queryParameters"
+  def getCountryCustomsSecurityAgreementAreaCountry(
+      countryId: String
+  )(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Response[Country]] = {
+    val queryParameters = Country.queryParameters(countryId)
+    val url = url"${config.customsReferenceDataUrl}/lists/CountryCustomsSecurityAgreementArea?$queryParameters"
     implicit val reads: Reads[Country] = Country.reads
     getOne[Country](url)
   }
@@ -88,8 +98,11 @@ class ReferenceDataConnector @Inject() (config: FrontendAppConfig, http: HttpCli
     get[DeclarationType](url)
   }
 
-  def getAdditionalDeclarationTypes()(implicit ec: ExecutionContext, hc: HeaderCarrier): Future[Responses[AdditionalDeclarationType]] = {
-    val url                                              = url"${config.customsReferenceDataUrl}/lists/DeclarationTypeAdditional"
+  def getAdditionalDeclarationTypes()(
+      implicit ec: ExecutionContext,
+      hc: HeaderCarrier
+  ): Future[Responses[AdditionalDeclarationType]] = {
+    val url = url"${config.customsReferenceDataUrl}/lists/DeclarationTypeAdditional"
     implicit val reads: Reads[AdditionalDeclarationType] = AdditionalDeclarationType.reads
     get[AdditionalDeclarationType](url)
   }
@@ -110,6 +123,7 @@ class ReferenceDataConnector @Inject() (config: FrontendAppConfig, http: HttpCli
           logger.warn(s"[ReferenceDataConnector][responseHandlerGeneric] Reference data call returned $e")
           Left(Exception(s"[ReferenceDataConnector][responseHandlerGeneric] $e - ${response.body}"))
       }
+
 }
 
 object ReferenceDataConnector {
@@ -117,5 +131,7 @@ object ReferenceDataConnector {
   type Responses[T] = Either[Exception, NonEmptySet[T]]
   type Response[T]  = Either[Exception, T]
 
-  class NoReferenceDataFoundException(url: String) extends Exception(s"The reference data call was successful but the response body is empty: $url")
+  class NoReferenceDataFoundException(url: String)
+      extends Exception(s"The reference data call was successful but the response body is empty: $url")
+
 }

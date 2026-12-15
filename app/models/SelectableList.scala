@@ -28,4 +28,5 @@ object SelectableList {
 
   def apply[T <: Selectable](nonEmptySet: NonEmptySet[T]): SelectableList[T] =
     apply(nonEmptySet.toSeq)
+
 }

@@ -37,36 +37,36 @@ trait TaskListViewBehaviours extends ViewBehaviours with Generators {
 
       val renderedTasks = taskList.getElementsByClass("govuk-task-list__item").asScala
 
-      tasks.zipWithIndex.foreach {
-        case (task, taskIndex) =>
-          val renderedTask = renderedTasks(taskIndex)
+      tasks.zipWithIndex.foreach { case (task, taskIndex) =>
+        val renderedTask = renderedTasks(taskIndex)
 
-          s"task ${taskIndex + 1}" - {
-            val name = renderedTask.getElementsByClass("govuk-task-list__name-and-hint").first()
+        s"task ${taskIndex + 1}" - {
+          val name = renderedTask.getElementsByClass("govuk-task-list__name-and-hint").first()
 
-            task.status match {
-              case CannotStartYet | Unavailable =>
-                "must contain a name" in {
-                  name.text() mustEqual task.name
-                }
-              case _ =>
-                "must contain a name with a link" in {
-                  val link = name.getElementsByClass("govuk-link govuk-task-list__link").first()
-                  getElementHref(link) mustEqual task.href(lrn)(frontendAppConfig)
-                  link.attr("aria-describedby") mustEqual s"task-list-${taskIndex + 1}-status"
-                  link.text() mustEqual task.name
-                }
-            }
-
-            "must contain a tag" in {
-              val status = renderedTask.getElementsByClass("govuk-task-list__status").first()
-              status.id() mustEqual s"task-list-${taskIndex + 1}-status"
-              val tag = status.getElementsByClass("govuk-tag").first()
-              tag.text() mustEqual messages(task.status.messageKey)
-              tag.id() mustEqual s"${task.id}-status"
-              assert(tag.hasClass(task.status.tag))
-            }
+          task.status match {
+            case CannotStartYet | Unavailable =>
+              "must contain a name" in {
+                name.text() mustEqual task.name
+              }
+            case _ =>
+              "must contain a name with a link" in {
+                val link = name.getElementsByClass("govuk-link govuk-task-list__link").first()
+                getElementHref(link) mustEqual task.href(lrn)(frontendAppConfig)
+                link.attr("aria-describedby") mustEqual s"task-list-${taskIndex + 1}-status"
+                link.text() mustEqual task.name
+              }
           }
+
+          "must contain a tag" in {
+            val status = renderedTask.getElementsByClass("govuk-task-list__status").first()
+            status.id() mustEqual s"task-list-${taskIndex + 1}-status"
+            val tag = status.getElementsByClass("govuk-tag").first()
+            tag.text() mustEqual messages(task.status.messageKey)
+            tag.id() mustEqual s"${task.id}-status"
+            assert(tag.hasClass(task.status.tag))
+          }
+        }
       }
     }
+
 }

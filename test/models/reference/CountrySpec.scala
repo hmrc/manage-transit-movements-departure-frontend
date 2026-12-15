@@ -26,74 +26,66 @@ class CountrySpec extends SpecBase with ScalaCheckPropertyChecks with Generators
 
   "format" - {
     "must deserialise" - {
-      "when json contains a code" in {
-        forAll(nonEmptyString) {
-          value =>
-            val json = Json.parse(s"""
-                       |{
-                       |  "key" : "$value"
-                       |}
-                       |""".stripMargin)
-
-            val result = json.validate[Country](Country.reads)
-
-            val expectedResult = Country(value)
-
-            result.get.mustEqual(expectedResult)
-        }
-      }
-    }
-
-    "must read from mongo" in {
-      forAll(nonEmptyString) {
-        value =>
+      "when json contains a code" in
+        forAll(nonEmptyString) { value =>
           val json = Json.parse(s"""
-               |{
-               |  "code" : "$value"
-               |}
-               |""".stripMargin)
+                                   |{
+                                   |  "key" : "$value"
+                                   |}
+                                   |""".stripMargin)
 
-          val result = json.validate[Country]
+          val result = json.validate[Country](Country.reads)
 
           val expectedResult = Country(value)
 
           result.get.mustEqual(expectedResult)
-      }
+        }
     }
+
+    "must read from mongo" in
+      forAll(nonEmptyString) { value =>
+        val json = Json.parse(s"""
+                                 |{
+                                 |  "code" : "$value"
+                                 |}
+                                 |""".stripMargin)
+
+        val result = json.validate[Country]
+
+        val expectedResult = Country(value)
+
+        result.get.mustEqual(expectedResult)
+      }
 
     "must fail to deserialise" - {
-      "when json is unexpected shape" in {
-        forAll(nonEmptyString, nonEmptyString) {
-          (key, value) =>
-            val json = Json.parse(s"""
-                 |{
-                 |  "$key" : "$value"
-                 |}
-                 |""".stripMargin)
+      "when json is unexpected shape" in
+        forAll(nonEmptyString, nonEmptyString) { (key, value) =>
+          val json = Json.parse(s"""
+                                   |{
+                                   |  "$key" : "$value"
+                                   |}
+                                   |""".stripMargin)
 
-            val result = json.validate[Country]
+          val result = json.validate[Country]
 
-            result mustBe a[JsError]
+          result mustBe a[JsError]
         }
-      }
     }
 
-    "must serialise" in {
-      forAll(nonEmptyString) {
-        value =>
-          val country = Country(value)
+    "must serialise" in
+      forAll(nonEmptyString) { value =>
+        val country = Country(value)
 
-          val result = Json.toJson(country)
+        val result = Json.toJson(country)
 
-          val expectedResult = Json.parse(s"""
-               |{
-               |  "code" : "$value"
-               |}
-               |""".stripMargin)
+        val expectedResult = Json.parse(s"""
+                                           |{
+                                           |  "code" : "$value"
+                                           |}
+                                           |""".stripMargin)
 
-          result mustEqual expectedResult
+        result mustEqual expectedResult
       }
-    }
   }
 
   "order" - {
@@ -142,4 +134,5 @@ class CountrySpec extends SpecBase with ScalaCheckPropertyChecks with Generators
       result.mustEqual(uniqueCountries)
     }
   }
+
 }

@@ -30,6 +30,7 @@ class SessionService {
 
   def remove[A <: Request[?]](result: Result)(implicit request: A): Result =
     result.removingFromSession(key)
+
 }
 
 object SessionService {

@@ -25,76 +25,66 @@ class SecurityTypeSpec extends SpecBase with ScalaCheckPropertyChecks with Gener
 
   "SecurityType" - {
 
-    "must serialise" in {
-      forAll(nonEmptyString, nonEmptyString) {
-        (code, description) =>
-          val securityType = SecurityType(code, description)
-          Json.toJson(securityType) mustEqual Json.parse(s"""
-              |{
-              |  "code": "$code",
-              |  "description": "$description"
-              |}
-              |""".stripMargin)
+    "must serialise" in
+      forAll(nonEmptyString, nonEmptyString) { (code, description) =>
+        val securityType = SecurityType(code, description)
+        Json.toJson(securityType) mustEqual Json.parse(s"""
+                                                          |{
+                                                          |  "code": "$code",
+                                                          |  "description": "$description"
+                                                          |}
+                                                          |""".stripMargin)
       }
-    }
 
     "must deserialise" - {
-      "when json contains a security type" in {
-        forAll(nonEmptyString, nonEmptyString) {
-          (code, description) =>
-            val securityType = SecurityType(code, description)
-            Json
-              .parse(s"""
-                         |{
-                         |  "key": "$code",
-                         |  "value": "$description"
-                         |}
-                         |""".stripMargin)
-              .as[SecurityType](SecurityType.reads) mustEqual securityType
-        }
-      }
-    }
-
-    "must read from mongo" in {
-      forAll(nonEmptyString, nonEmptyString) {
-        (code, description) =>
+      "when json contains a security type" in
+        forAll(nonEmptyString, nonEmptyString) { (code, description) =>
           val securityType = SecurityType(code, description)
           Json
             .parse(s"""
-                 |{
-                 |  "code": "$code",
-                 |  "description": "$description"
-                 |}
-                 |""".stripMargin)
-            .as[SecurityType] mustEqual securityType
-      }
+                      |{
+                      |  "key": "$code",
+                      |  "value": "$description"
+                      |}
+                      |""".stripMargin)
+            .as[SecurityType](SecurityType.reads) mustEqual securityType
+        }
     }
 
-    "must fail to deserialise" - {
-      "when json is in unexpected shape" in {
-        forAll(nonEmptyString, nonEmptyString) {
-          (key, value) =>
-            val json = Json.parse(s"""
-                 |{
-                 |  "$key" : "$value"
-                 |}
-                 |""".stripMargin)
-
-            val result = json.validate[SecurityType]
-
-            result mustBe a[JsError]
-        }
+    "must read from mongo" in
+      forAll(nonEmptyString, nonEmptyString) { (code, description) =>
+        val securityType = SecurityType(code, description)
+        Json
+          .parse(s"""
+                    |{
+                    |  "code": "$code",
+                    |  "description": "$description"
+                    |}
+                    |""".stripMargin)
+          .as[SecurityType] mustEqual securityType
       }
+
+    "must fail to deserialise" - {
+      "when json is in unexpected shape" in
+        forAll(nonEmptyString, nonEmptyString) { (key, value) =>
+          val json = Json.parse(s"""
+                                   |{
+                                   |  "$key" : "$value"
+                                   |}
+                                   |""".stripMargin)
+
+          val result = json.validate[SecurityType]
+
+          result mustBe a[JsError]
+        }
     }
 
     "must format as string" - {
-      "when description doesn't contain raw HTML" in {
-        forAll(nonEmptyString, nonEmptyString) {
-          (code, description) =>
-            val securityType = SecurityType(code, description)
-            securityType.toString mustEqual description
+      "when description doesn't contain raw HTML" in
+        forAll(nonEmptyString, nonEmptyString) { (code, description) =>
+          val securityType = SecurityType(code, description)
+          securityType.toString mustEqual description
         }
-      }
 
       "when description contains raw HTML" in {
         val securityType = SecurityType("3", "ENS &amp; EXS")

@@ -64,4 +64,5 @@ class AdditionalDeclarationTypesServiceSpec extends SpecBase with BeforeAndAfter
       }
     }
   }
+
 }

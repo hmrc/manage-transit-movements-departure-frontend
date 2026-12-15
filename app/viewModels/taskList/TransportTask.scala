@@ -26,6 +26,7 @@ case class TransportTask(status: TaskStatus) extends TaskListTask {
 
   override def href(lrn: LocalReferenceNumber)(implicit config: FrontendAppConfig): String =
     config.transportDetailsFrontendUrl(lrn)
+
 }
 
 object TransportTask {

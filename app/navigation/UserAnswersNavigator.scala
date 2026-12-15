@@ -35,15 +35,16 @@ trait UserAnswersNavigator extends Navigator {
 
   override def nextPage(userAnswers: UserAnswers, currentPage: Option[Page]): Call =
     UserAnswersNavigator.nextPage[T](userAnswers, currentPage, mode)
+
 }
 
 object UserAnswersNavigator extends Logging {
 
   def nextPage[T <: JourneyDomainModel](
-    userAnswers: UserAnswers,
-    currentPage: Option[Page],
-    mode: Mode,
-    stage: Stage = CompletingJourney
+      userAnswers: UserAnswers,
+      currentPage: Option[Page],
+      mode: Mode,
+      stage: Stage = CompletingJourney
   )(implicit userAnswersReader: UserAnswersReader[T]): Call =
     nextPage(
       currentPage,
@@ -54,14 +55,14 @@ object UserAnswersNavigator extends Logging {
     }
 
   def nextPage[T <: JourneyDomainModel](
-    currentPage: Option[Page],
-    userAnswersReaderResult: EitherType[ReaderSuccess[T]],
-    mode: Mode
+      currentPage: Option[Page],
+      userAnswersReaderResult: EitherType[ReaderSuccess[T]],
+      mode: Mode
   ): (UserAnswers, Stage) => Option[Call] = {
     def nextPage(
-      answeredPages: List[Page]
+        answeredPages: List[Page]
     )(
-      userAnswersReaderResult: (UserAnswers, Stage) => Option[Call]
+        userAnswersReaderResult: (UserAnswers, Stage) => Option[Call]
     ): (UserAnswers, Stage) => Option[Call] =
       currentPage match {
         case Some(currentPage) =>
@@ -85,9 +86,8 @@ object UserAnswersNavigator extends Logging {
           t.routeIfCompleted(_, mode, _)
         }
       case Left(ReaderError(unansweredPage, answeredPages, _)) =>
-        nextPage(answeredPages.toList) {
-          (userAnswers, _) => unansweredPage.route(userAnswers, mode)
-        }
+        nextPage(answeredPages.toList)((userAnswers, _) => unansweredPage.route(userAnswers, mode))
     }
   }
+
 }

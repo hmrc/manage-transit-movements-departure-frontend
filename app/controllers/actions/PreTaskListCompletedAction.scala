@@ -25,7 +25,8 @@ import viewModels.taskList.PreTaskListTask
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class PreTaskListCompletedActionImpl @Inject() (implicit val executionContext: ExecutionContext) extends PreTaskListCompletedAction {
+class PreTaskListCompletedActionImpl @Inject() (implicit val executionContext: ExecutionContext)
+    extends PreTaskListCompletedAction {
 
   override protected def filter[A](request: DataRequest[A]): Future[Option[Result]] =
     if (request.userAnswers.tasks.get(PreTaskListTask.section).exists(_.isCompleted)) {
@@ -33,6 +34,7 @@ class PreTaskListCompletedActionImpl @Inject() (implicit val executionContext: E
     } else {
       Future.successful(None)
     }
+
 }
 
 trait PreTaskListCompletedAction extends ActionFilter[DataRequest]

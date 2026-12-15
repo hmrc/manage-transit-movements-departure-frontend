@@ -17,7 +17,7 @@
 package models.reference
 
 import cats.Order
-import play.api.libs.json.{__, Format, Json, Reads}
+import play.api.libs.json.{Format, Json, Reads, __}
 
 case class Country(code: String)
 
@@ -32,4 +32,5 @@ object Country {
 
   def queryParameters(code: String): Seq[(String, String)] =
     Seq("keys" -> code)
+
 }

@@ -77,46 +77,40 @@ class ItemsTaskSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaC
   }
 
   "id" - {
-    "must be items" in {
-      forAll(arbitrary[TaskStatus]) {
-        taskStatus =>
-          val task = ItemsTask(taskStatus)
-          task.id mustEqual "items"
+    "must be items" in
+      forAll(arbitrary[TaskStatus]) { taskStatus =>
+        val task = ItemsTask(taskStatus)
+        task.id mustEqual "items"
       }
-    }
   }
 
   "href" - {
-    "must end with /items/:lrn" in {
-      forAll(arbitrary[TaskStatus]) {
-        taskStatus =>
-          val task = ItemsTask(taskStatus)
-          task.href(lrn)(frontendAppConfig) must endWith(s"/items/$lrn")
+    "must end with /items/:lrn" in
+      forAll(arbitrary[TaskStatus]) { taskStatus =>
+        val task = ItemsTask(taskStatus)
+        task.href(lrn)(frontendAppConfig) must endWith(s"/items/$lrn")
       }
-    }
   }
 
   "toTaskListItem" - {
     "must have a href undefined" - {
-      "when task has status CannotStartYet, CannotContinue, Unavailable" in {
+      "when task has status CannotStartYet, CannotContinue, Unavailable" in
         forAll(Gen.oneOf(CannotStartYet, CannotContinue, Unavailable), arbitrary[LocalReferenceNumber]) {
           (taskStatus, lrn) =>
             val task   = ItemsTask(taskStatus)
             val result = task.toTaskListItem(lrn)(messages, frontendAppConfig)
             result.href must not be defined
         }
-      }
     }
 
     "must have a href defined" - {
-      "when task status is something else" in {
-        forAll(Gen.oneOf(Completed, InProgress, NotStarted, Error, Amended)) {
-          taskStatus =>
-            val task   = ItemsTask(taskStatus)
-            val result = task.toTaskListItem(lrn)(messages, frontendAppConfig)
-            result.href.value must endWith(s"/items/$lrn")
+      "when task status is something else" in
+        forAll(Gen.oneOf(Completed, InProgress, NotStarted, Error, Amended)) { taskStatus =>
+          val task   = ItemsTask(taskStatus)
+          val result = task.toTaskListItem(lrn)(messages, frontendAppConfig)
+          result.href.value must endWith(s"/items/$lrn")
         }
-      }
     }
   }
+
 }

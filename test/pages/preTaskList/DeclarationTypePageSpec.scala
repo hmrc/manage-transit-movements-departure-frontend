@@ -32,7 +32,7 @@ class DeclarationTypePageSpec extends PageBehaviours {
 
     "cleanup" - {
       "must remove TIRCarnetReferencePage" - {
-        "when anything other than Option4 (TIR) selected" in {
+        "when anything other than Option4 (TIR) selected" in
           forAll(arbitrary[String], arbitrary[DeclarationType](arbitraryNonTIRDeclarationType)) {
             (carnetReference, declarationType) =>
               val preChange  = emptyUserAnswers.setValue(TIRCarnetReferencePage, carnetReference)
@@ -40,11 +40,10 @@ class DeclarationTypePageSpec extends PageBehaviours {
 
               postChange.get(TIRCarnetReferencePage) must not be defined
           }
-        }
       }
 
       "must not remove TIRCarnetReferencePage" - {
-        "when Option4 (TIR) selected" in {
+        "when Option4 (TIR) selected" in
           forAll(arbitrary[String], arbitrary[DeclarationType](arbitraryTIRDeclarationType)) {
             (carnetReference, declarationType) =>
               val preChange  = emptyUserAnswers.setValue(TIRCarnetReferencePage, carnetReference)
@@ -52,8 +51,8 @@ class DeclarationTypePageSpec extends PageBehaviours {
 
               postChange.get(TIRCarnetReferencePage) must be(defined)
           }
-        }
       }
     }
   }
+
 }

@@ -35,7 +35,8 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
   lazy val isPreLodgeEnabled: Boolean = configuration.get[Boolean]("features.isPreLodgeEnabled")
   lazy val isIE022Enabled: Boolean    = configuration.get[Boolean]("features.isIE022Enabled")
 
-  lazy val customsReferenceDataUrl: String = configuration.get[Service]("microservice.services.customs-reference-data").fullServiceUrl
+  lazy val customsReferenceDataUrl: String =
+    configuration.get[Service]("microservice.services.customs-reference-data").fullServiceUrl
 
   lazy val loginUrl: String         = configuration.get[String]("urls.login")
   lazy val loginContinueUrl: String = configuration.get[String]("urls.loginContinue")
@@ -44,14 +45,16 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
   lazy val enrolmentIdentifierKey: String = configuration.get[String]("enrolment.identifierKey")
   lazy val eccEnrolmentSplashPage: String = configuration.get[String]("urls.eccEnrolmentSplashPage")
 
-  private lazy val manageTransitMovementsUrl: String        = configuration.get[String]("urls.manageTransitMovementsFrontend")
-  lazy val serviceUrl: String                               = s"$manageTransitMovementsUrl/what-do-you-want-to-do"
+  private lazy val manageTransitMovementsUrl: String = configuration.get[String]("urls.manageTransitMovementsFrontend")
+  lazy val serviceUrl: String                        = s"$manageTransitMovementsUrl/what-do-you-want-to-do"
   lazy val manageTransitMovementsViewDeparturesUrl: String  = s"$manageTransitMovementsUrl/view-departure-declarations"
   lazy val manageTransitMovementsDraftDeparturesUrl: String = s"$manageTransitMovementsUrl/draft-declarations"
 
-  lazy val enrolmentProxyUrl: String = configuration.get[Service]("microservice.services.enrolment-store-proxy").fullServiceUrl
+  lazy val enrolmentProxyUrl: String =
+    configuration.get[Service]("microservice.services.enrolment-store-proxy").fullServiceUrl
 
-  lazy val cacheUrl: String = configuration.get[Service]("microservice.services.manage-transit-movements-departure-cache").fullServiceUrl
+  lazy val cacheUrl: String =
+    configuration.get[Service]("microservice.services.manage-transit-movements-departure-cache").fullServiceUrl
 
   def traderDetailsFrontendUrl(lrn: LocalReferenceNumber): String    = frontendUrl(lrn, "traderDetails")
   def routeDetailsFrontendUrl(lrn: LocalReferenceNumber): String     = frontendUrl(lrn, "routeDetails")

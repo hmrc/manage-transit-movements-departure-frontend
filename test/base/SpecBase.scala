@@ -31,7 +31,14 @@ import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse}
 
 import scala.concurrent.Future
 
-trait SpecBase extends AnyFreeSpec with Matchers with OptionValues with EitherValues with TryValues with ScalaFutures with MockitoSugar {
+trait SpecBase
+    extends AnyFreeSpec
+    with Matchers
+    with OptionValues
+    with EitherValues
+    with TryValues
+    with ScalaFutures
+    with MockitoSugar {
 
   val eoriNumber: EoriNumber    = EoriNumber("GB1234567891234")
   val lrn: LocalReferenceNumber = LocalReferenceNumber("ABCD1234567890123").get
@@ -67,6 +74,7 @@ trait SpecBase extends AnyFreeSpec with Matchers with OptionValues with EitherVa
 
     def removeValue(page: QuestionPage[?]): UserAnswers =
       userAnswers.remove(page).success.value
+
   }
 
   implicit class RichContent(c: Content) {

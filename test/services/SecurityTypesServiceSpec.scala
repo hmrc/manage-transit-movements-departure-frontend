@@ -62,4 +62,5 @@ class SecurityTypesServiceSpec extends SpecBase with BeforeAndAfterEach {
       }
     }
   }
+
 }

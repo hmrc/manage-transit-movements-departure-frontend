@@ -35,15 +35,15 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class SecurityDetailsTypeController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigatorProvider: PreTaskListNavigatorProvider,
-  actions: Actions,
-  checkIfPreTaskListAlreadyCompleted: PreTaskListCompletedAction,
-  formProvider: EnumerableFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: SecurityDetailsTypeView,
-  service: SecurityTypesService
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigatorProvider: PreTaskListNavigatorProvider,
+    actions: Actions,
+    checkIfPreTaskListAlreadyCompleted: PreTaskListCompletedAction,
+    formProvider: EnumerableFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: SecurityDetailsTypeView,
+    service: SecurityTypesService
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -54,35 +54,35 @@ class SecurityDetailsTypeController @Inject() (
   def onPageLoad(lrn: LocalReferenceNumber, mode: Mode): Action[AnyContent] = actions
     .requireData(lrn)
     .andThen(checkIfPreTaskListAlreadyCompleted)
-    .async {
-      implicit request =>
-        service.getSecurityTypes().map {
-          securityTypes =>
-            val preparedForm = request.userAnswers.get(SecurityDetailsTypePage) match {
-              case None        => form(securityTypes)
-              case Some(value) => form(securityTypes).fill(value)
-            }
-
-            Ok(view(preparedForm, securityTypes, lrn, mode))
+    .async { implicit request =>
+      service.getSecurityTypes().map { securityTypes =>
+        val preparedForm = request.userAnswers.get(SecurityDetailsTypePage) match {
+          case None        => form(securityTypes)
+          case Some(value) => form(securityTypes).fill(value)
         }
+
+        Ok(view(preparedForm, securityTypes, lrn, mode))
+      }
     }
 
   def onSubmit(lrn: LocalReferenceNumber, mode: Mode): Action[AnyContent] = actions
     .requireData(lrn)
     .andThen(checkIfPreTaskListAlreadyCompleted)
-    .async {
-      implicit request =>
-        service.getSecurityTypes().flatMap {
-          securityTypes =>
-            form(securityTypes)
-              .bindFromRequest()
-              .fold(
-                formWithErrors => Future.successful(BadRequest(view(formWithErrors, securityTypes, lrn, mode))),
-                value => {
-                  val navigator: UserAnswersNavigator = navigatorProvider(mode)
-                  SecurityDetailsTypePage.writeToUserAnswers(value).writeToSession(sessionRepository).navigateWith(navigator)
-                }
-              )
-        }
+    .async { implicit request =>
+      service.getSecurityTypes().flatMap { securityTypes =>
+        form(securityTypes)
+          .bindFromRequest()
+          .fold(
+            formWithErrors => Future.successful(BadRequest(view(formWithErrors, securityTypes, lrn, mode))),
+            value => {
+              val navigator: UserAnswersNavigator = navigatorProvider(mode)
+              SecurityDetailsTypePage
+                .writeToUserAnswers(value)
+                .writeToSession(sessionRepository)
+                .navigateWith(navigator)
+            }
+          )
+      }
     }
+
 }

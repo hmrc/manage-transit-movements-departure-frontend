@@ -37,7 +37,11 @@ import views.html.preTaskList.CheckYourAnswersView
 
 import scala.concurrent.Future
 
-class CheckYourAnswersControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class CheckYourAnswersControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private lazy val mockViewModelProvider = mock[PreTaskListViewModelProvider]
   private lazy val mockSessionService    = mock[SessionService]
@@ -59,26 +63,24 @@ class CheckYourAnswersControllerSpec extends SpecBase with AppWithDefaultMockFix
 
   "Check Your Answers Controller" - {
 
-    "must return OK and the correct view for a GET" in {
-      forAll(arbitraryPreTaskListAnswers(emptyUserAnswers), arbitrary[Section]) {
-        (userAnswers, section) =>
-          setExistingUserAnswers(userAnswers)
+    "must return OK and the correct view for a GET" in
+      forAll(arbitraryPreTaskListAnswers(emptyUserAnswers), arbitrary[Section]) { (userAnswers, section) =>
+        setExistingUserAnswers(userAnswers)
 
-          when(mockViewModelProvider.apply(any())(any()))
-            .thenReturn(PreTaskListViewModel(section))
+        when(mockViewModelProvider.apply(any())(any()))
+          .thenReturn(PreTaskListViewModel(section))
 
-          val request = FakeRequest(GET, routes.CheckYourAnswersController.onPageLoad(userAnswers.lrn).url)
+        val request = FakeRequest(GET, routes.CheckYourAnswersController.onPageLoad(userAnswers.lrn).url)
 
-          val result = route(app, request).value
+        val result = route(app, request).value
 
-          val view = injector.instanceOf[CheckYourAnswersView]
+        val view = injector.instanceOf[CheckYourAnswersView]
 
-          status(result) mustEqual OK
+        status(result) mustEqual OK
 
-          contentAsString(result) mustEqual
-            view(userAnswers.lrn, Seq(section))(request, messages).toString
+        contentAsString(result) mustEqual
+          view(userAnswers.lrn, Seq(section))(request, messages).toString
       }
-    }
 
     "must redirect to Technical Difficulties Page for a GET if no existing data is found" in {
       setNoExistingUserAnswers()
@@ -108,34 +110,35 @@ class CheckYourAnswersControllerSpec extends SpecBase with AppWithDefaultMockFix
 
         status(result) mustEqual SEE_OTHER
 
-        redirectLocation(result).value mustEqual routes.AdditionalDeclarationTypeController.onPageLoad(userAnswers.lrn, NormalMode).url
+        redirectLocation(result).value mustEqual routes.AdditionalDeclarationTypeController
+          .onPageLoad(userAnswers.lrn, NormalMode)
+          .url
       }
 
     }
 
-    "must redirect to task list / declaration summary" in {
-      forAll(arbitraryPreTaskListAnswers(emptyUserAnswers)) {
-        userAnswers =>
-          beforeEach()
+    "must redirect to task list / declaration summary" in
+      forAll(arbitraryPreTaskListAnswers(emptyUserAnswers)) { userAnswers =>
+        beforeEach()
 
-          setExistingUserAnswers(userAnswers)
+        setExistingUserAnswers(userAnswers)
 
-          when(mockSessionRepository.set(any())(any())).thenReturn(Future.successful(true))
+        when(mockSessionRepository.set(any())(any())).thenReturn(Future.successful(true))
 
-          val request = FakeRequest(POST, routes.CheckYourAnswersController.onSubmit(lrn).url)
+        val request = FakeRequest(POST, routes.CheckYourAnswersController.onSubmit(lrn).url)
 
-          val result = route(app, request).value
+        val result = route(app, request).value
 
-          status(result) mustEqual SEE_OTHER
+        status(result) mustEqual SEE_OTHER
 
-          redirectLocation(result).value mustEqual controllers.routes.TaskListController.onPageLoad(lrn).url
+        redirectLocation(result).value mustEqual controllers.routes.TaskListController.onPageLoad(lrn).url
 
-          val userAnswersCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
-          verify(mockSessionRepository).set(userAnswersCaptor.capture())(any())
-          userAnswersCaptor.getValue.tasks.apply(".preTaskList") mustEqual TaskStatus.Completed
+        val userAnswersCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
+        verify(mockSessionRepository).set(userAnswersCaptor.capture())(any())
+        userAnswersCaptor.getValue.tasks.apply(".preTaskList") mustEqual TaskStatus.Completed
 
-          verify(mockSessionService).remove(any())(any())
+        verify(mockSessionService).remove(any())(any())
       }
-    }
   }
+
 }

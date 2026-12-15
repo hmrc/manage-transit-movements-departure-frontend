@@ -41,7 +41,8 @@ class CustomsOfficesServiceSpec extends SpecBase {
   private val gbCustomsOffice2: CustomsOffice = CustomsOffice("GB2", "Appledore", None, "GB")
   private val xiCustomsOffice1: CustomsOffice = CustomsOffice("XI1", "Belfast", None, "XI")
 
-  private val customsOffices: NonEmptySet[CustomsOffice] = NonEmptySet.of(gbCustomsOffice1, gbCustomsOffice2, xiCustomsOffice1)
+  private val customsOffices: NonEmptySet[CustomsOffice] =
+    NonEmptySet.of(gbCustomsOffice1, gbCustomsOffice2, xiCustomsOffice1)
 
   private val countriesOfDeparture: Seq[String] = Seq("GB", "XI")
 
@@ -64,4 +65,5 @@ class CustomsOfficesServiceSpec extends SpecBase {
       }
     }
   }
+
 }

@@ -39,4 +39,5 @@ class CountriesService @Inject() (referenceDataConnector: ReferenceDataConnector
     referenceDataConnector
       .getCountryCodeCommunityCountry(customsOffice.countryId)
       .map(_.isDefined)
+
 }

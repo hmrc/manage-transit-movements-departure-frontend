@@ -42,10 +42,9 @@ class DataRetrievalActionSpec extends SpecBase with Generators {
     actionProvider(lrn)
       .invokeBlock(
         IdentifierRequest(FakeRequest(GET, "/").asInstanceOf[Request[AnyContent]], EoriNumber("")),
-        {
-          (request: OptionalDataRequest[AnyContent]) =>
-            f(request)
-            Future.successful(Results.Ok)
+        { (request: OptionalDataRequest[AnyContent]) =>
+          f(request)
+          Future.successful(Results.Ok)
         }
       )
       .futureValue
@@ -73,4 +72,5 @@ class DataRetrievalActionSpec extends SpecBase with Generators {
       }
     }
   }
+
 }

@@ -28,4 +28,5 @@ case object StandardDeclarationPage extends QuestionPage[String] {
 
   override def route(userAnswers: UserAnswers, mode: Mode): Option[Call] =
     Some(routes.StandardDeclarationController.onPageLoad(userAnswers.lrn))
+
 }

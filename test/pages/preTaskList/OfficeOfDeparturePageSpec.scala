@@ -36,7 +36,7 @@ class OfficeOfDeparturePageSpec extends PageBehaviours {
     "cleanup" - {
       "when changing to a GB customs office" - {
         "and declaration type is TIR (i.e. we've changed from XI to GB)" - {
-          "must clean up DeclarationTypePage and TIRCarnetReferencePage" in {
+          "must clean up DeclarationTypePage and TIRCarnetReferencePage" in
             forAll(arbitrary[String], arbitrary[DeclarationType](arbitraryTIRDeclarationType)) {
               (ref, declarationType) =>
                 val preChange = emptyUserAnswers
@@ -49,9 +49,9 @@ class OfficeOfDeparturePageSpec extends PageBehaviours {
                 postChange.get(DeclarationTypePage) must not be defined
                 postChange.get(TIRCarnetReferencePage) must not be defined
             }
-          }
         }
       }
     }
   }
+
 }

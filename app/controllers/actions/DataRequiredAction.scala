@@ -30,10 +30,10 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class DataRequiredAction(
-  connector: CacheConnector
+    connector: CacheConnector
 )(
-  lrn: LocalReferenceNumber,
-  ignoreSubmissionStatus: Boolean
+    lrn: LocalReferenceNumber,
+    ignoreSubmissionStatus: Boolean
 )(implicit val executionContext: ExecutionContext)
     extends ActionRefiner[OptionalDataRequest, DataRequest]
     with Logging {
@@ -55,21 +55,22 @@ class DataRequiredAction(
           case Submitted                           => Future.successful(failure)
           case NotSubmitted                        => Future.successful(success)
           case _ =>
-            connector.getMessages(lrn).map {
-              messages =>
-                if (messages.contains("IE029")) {
-                  logger.warn(s"$lrn: Movement has been released for transit. Can no longer make changes.")
-                  failure
-                } else {
-                  success
-                }
+            connector.getMessages(lrn).map { messages =>
+              if (messages.contains("IE029")) {
+                logger.warn(s"$lrn: Movement has been released for transit. Can no longer make changes.")
+                failure
+              } else {
+                success
+              }
             }
         }
-      case UserAnswersResponse.BadRequest => Future.successful(Left(Redirect(controllers.routes.DraftNoLongerAvailableController.onPageLoad())))
+      case UserAnswersResponse.BadRequest =>
+        Future.successful(Left(Redirect(controllers.routes.DraftNoLongerAvailableController.onPageLoad())))
       case _ =>
         Future.successful(failure)
     }
   }
+
 }
 
 trait DataRequiredActionProvider {
@@ -77,10 +78,14 @@ trait DataRequiredActionProvider {
 }
 
 class DataRequiredActionImpl @Inject() (
-  connector: CacheConnector
+    connector: CacheConnector
 )(implicit val executionContext: ExecutionContext)
     extends DataRequiredActionProvider {
 
-  override def apply(lrn: LocalReferenceNumber, ignoreSubmissionStatus: Boolean): ActionRefiner[OptionalDataRequest, DataRequest] =
+  override def apply(
+      lrn: LocalReferenceNumber,
+      ignoreSubmissionStatus: Boolean
+  ): ActionRefiner[OptionalDataRequest, DataRequest] =
     new DataRequiredAction(connector)(lrn, ignoreSubmissionStatus)
+
 }

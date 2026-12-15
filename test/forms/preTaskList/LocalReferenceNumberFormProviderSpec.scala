@@ -39,62 +39,57 @@ class LocalReferenceNumberFormProviderSpec extends StringFieldBehaviours {
 
     val fieldName = "value"
 
-    behave like fieldThatBindsValidData(
-      form,
-      fieldName,
-      arbitrary[LocalReferenceNumber].map(_.toString)
+    behave.like(
+      fieldThatBindsValidData(
+        form,
+        fieldName,
+        arbitrary[LocalReferenceNumber].map(_.toString)
+      )
     )
 
-    behave like mandatoryField(
-      form,
-      fieldName,
-      requiredError = FormError(fieldName, requiredKey)
+    behave.like(
+      mandatoryField(
+        form,
+        fieldName,
+        requiredError = FormError(fieldName, requiredKey)
+      )
     )
 
-    "must not start with a hyphen" in {
-      forAll(stringsWithMaxLength(maxLength - 1)) {
-        value =>
-          val valueStartingWithHyphen = s"-$value"
-          val result                  = form.bind(Map(fieldName -> valueStartingWithHyphen))
-          result.errors must contain(FormError(fieldName, invalidFormatKey))
+    "must not start with a hyphen" in
+      forAll(stringsWithMaxLength(maxLength - 1)) { value =>
+        val valueStartingWithHyphen = s"-$value"
+        val result                  = form.bind(Map(fieldName -> valueStartingWithHyphen))
+        result.errors must contain(FormError(fieldName, invalidFormatKey))
       }
-    }
 
-    "must not start with an underscore" in {
-      forAll(stringsWithMaxLength(maxLength - 1)) {
-        value =>
-          val valueStartingWithUnderscore = s"_$value"
-          val result                      = form.bind(Map(fieldName -> valueStartingWithUnderscore))
-          result.errors must contain(FormError(fieldName, invalidFormatKey))
+    "must not start with an underscore" in
+      forAll(stringsWithMaxLength(maxLength - 1)) { value =>
+        val valueStartingWithUnderscore = s"_$value"
+        val result                      = form.bind(Map(fieldName -> valueStartingWithUnderscore))
+        result.errors must contain(FormError(fieldName, invalidFormatKey))
       }
-    }
 
-    "must not bind invalid LRNs" in {
-      forAll(arbitrary[String]) {
-        value =>
-          whenever(value != "" && LocalReferenceNumber(value).isEmpty) {
+    "must not bind invalid LRNs" in
+      forAll(arbitrary[String]) { value =>
+        whenever(value != "" && LocalReferenceNumber(value).isEmpty) {
 
-            val result = form.bind(Map(fieldName -> value))
-            if (value.length > maxLength) {
-              result.errors must contain(FormError(fieldName, lengthKey))
-            } else {
-              result.errors must contain(FormError(fieldName, invalidCharactersKey))
-            }
+          val result = form.bind(Map(fieldName -> value))
+          if (value.length > maxLength) {
+            result.errors must contain(FormError(fieldName, lengthKey))
+          } else {
+            result.errors must contain(FormError(fieldName, invalidCharactersKey))
           }
+        }
       }
-    }
 
-    "must allow spaces but remove them" in {
-      forAll(arbitrary[LocalReferenceNumber].map(_.toString)) {
-        value =>
-          val valueWithSpaces = value
-            .map(
-              char => s" $char "
-            )
-            .mkString
-          val result = form.bind(Map(fieldName -> valueWithSpaces))
-          result.value.value mustEqual LocalReferenceNumber(value).get
+    "must allow spaces but remove them" in
+      forAll(arbitrary[LocalReferenceNumber].map(_.toString)) { value =>
+        val valueWithSpaces = value
+          .map(char => s" $char ")
+          .mkString
+        val result = form.bind(Map(fieldName -> valueWithSpaces))
+        result.value.value mustEqual LocalReferenceNumber(value).get
       }
-    }
   }
+
 }

@@ -42,18 +42,20 @@ class SecurityDetailsTypeViewSpec extends EnumerableViewBehaviours[SecurityType]
     SecurityType("1", "ENS")
   )
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent(
-    "p",
-    "This is used by border authorities to analyse the risk of goods entering their territory. You may also need to provide these details to the territories your goods move through."
+  behave.like(
+    pageWithContent(
+      "p",
+      "This is used by border authorities to analyse the risk of goods entering their territory. You may also need to provide these details to the territories your goods move through."
+    )
   )
 
-  behave like pageWithRadioItems()
+  behave.like(pageWithRadioItems())
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

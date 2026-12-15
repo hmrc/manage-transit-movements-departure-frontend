@@ -32,7 +32,7 @@ class PreTaskListNavigatorSpec extends SpecBase with ScalaCheckPropertyChecks wi
   "Pre Task List Navigator" - {
 
     "when answers complete" - {
-      "must redirect to check your answers" in {
+      "must redirect to check your answers" in
         forAll(arbitraryPreTaskListAnswers(emptyUserAnswers), arbitrary[Mode], arbitrary[Boolean]) {
           (answers, mode, isPreLodgeEnabled) =>
             when(mockFrontendAppConfig.isPreLodgeEnabled).thenReturn(isPreLodgeEnabled)
@@ -44,7 +44,7 @@ class PreTaskListNavigatorSpec extends SpecBase with ScalaCheckPropertyChecks wi
               .nextPage(answers, None)
               .mustEqual(routes.CheckYourAnswersController.onPageLoad(answers.lrn))
         }
-      }
     }
   }
+
 }

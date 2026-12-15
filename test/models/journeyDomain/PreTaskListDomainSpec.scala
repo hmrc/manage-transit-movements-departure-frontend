@@ -232,4 +232,5 @@ class PreTaskListDomainSpec extends SpecBase with UserAnswersSpecHelper with Gen
       }
     }
   }
+
 }

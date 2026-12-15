@@ -22,7 +22,7 @@ import models.{LocalReferenceNumber, UserAnswersResponse}
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{never, times, verify, when}
 import play.api.test.FakeRequest
-import play.api.test.Helpers.{route, status, GET, *}
+import play.api.test.Helpers.{GET, route, status, *}
 
 import scala.concurrent.Future
 
@@ -64,4 +64,5 @@ class KeepAliveControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
     }
 
   }
+
 }

@@ -26,4 +26,5 @@ object StringFieldRegex {
 
   val tirCarnetNumberRegex: Regex =
     "([1-9][0-9]{0,6}|(1[0-9]|2[0-4])[0-9]{0,6}|25000000|(X[A-Z]|[A-Z]X)(2[5-9]|[3-9][0-9]|[1-9][0-9][0-9])[0-9]{6})".r
+
 }

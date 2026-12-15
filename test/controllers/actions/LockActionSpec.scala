@@ -31,9 +31,10 @@ import scala.concurrent.Future
 
 class LockActionSpec extends SpecBase {
 
-  final private val mockLockService = mock[LockService]
+  private final val mockLockService = mock[LockService]
 
-  val dataRequest: DataRequest[AnyContent] = DataRequest(FakeRequest(GET, "/").asInstanceOf[Request[AnyContent]], EoriNumber(""), emptyUserAnswers)
+  val dataRequest: DataRequest[AnyContent] =
+    DataRequest(FakeRequest(GET, "/").asInstanceOf[Request[AnyContent]], EoriNumber(""), emptyUserAnswers)
 
   def harness(actionProvider: LockActionProvider): Result =
     actionProvider()
@@ -69,7 +70,9 @@ class LockActionSpec extends SpecBase {
 
       val lockActionProvider = new LockActionProvider(mockLockService)
 
-      harness(lockActionProvider) mustEqual Results.SeeOther(controllers.routes.ErrorController.technicalDifficulties().url)
+      harness(lockActionProvider) mustEqual Results.SeeOther(
+        controllers.routes.ErrorController.technicalDifficulties().url
+      )
     }
   }
 

@@ -38,17 +38,20 @@ class DeclarationTypeViewSpec extends EnumerableViewBehaviours[DeclarationType] 
     values.toRadioItems(fieldId, checkedValue)
 
   override def values: Seq[DeclarationType] = Seq(
-    DeclarationType("T2", "Goods having the customs status of Union goods, which are placed under the common transit procedure"),
+    DeclarationType(
+      "T2",
+      "Goods having the customs status of Union goods, which are placed under the common transit procedure"
+    ),
     DeclarationType("TIR", "TIR carnet")
   )
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithRadioItems()
+  behave.like(pageWithRadioItems())
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

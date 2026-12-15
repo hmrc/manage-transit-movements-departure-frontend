@@ -33,7 +33,11 @@ import views.html.preTaskList.StandardDeclarationView
 
 import scala.concurrent.Future
 
-class StandardDeclarationControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class StandardDeclarationControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private lazy val standardDeclarationRoute = routes.StandardDeclarationController.onPageLoad(lrn).url
 
@@ -77,16 +81,17 @@ class StandardDeclarationControllerSpec extends SpecBase with AppWithDefaultMock
       val userAnswersCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
       verify(mockSessionRepository).set(userAnswersCaptor.capture())(any())
       userAnswersCaptor.getValue.data mustEqual Json.parse("""
-          |{
-          |  "preTaskList" : {
-          |    "additionalDeclarationType" : {
-          |      "code" : "A"
-          |
-          |        }
-          |  }
-          |}
-          |""".stripMargin)
+                                                             |{
+                                                             |  "preTaskList" : {
+                                                             |    "additionalDeclarationType" : {
+                                                             |      "code" : "A"
+                                                             |
+                                                             |        }
+                                                             |  }
+                                                             |}
+                                                             |""".stripMargin)
     }
 
   }
+
 }

@@ -22,7 +22,11 @@ import org.scalacheck.Arbitrary.arbitrary
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import viewModels.taskList.TaskStatus.*
 
-class RouteDetailsTaskSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class RouteDetailsTaskSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   "name" - {
     "must be Route details" - {
@@ -65,22 +69,19 @@ class RouteDetailsTaskSpec extends SpecBase with AppWithDefaultMockFixtures with
   }
 
   "id" - {
-    "must be route-details" in {
-      forAll(arbitrary[TaskStatus]) {
-        taskStatus =>
-          val task = RouteDetailsTask(taskStatus)
-          task.id mustEqual "route-details"
+    "must be route-details" in
+      forAll(arbitrary[TaskStatus]) { taskStatus =>
+        val task = RouteDetailsTask(taskStatus)
+        task.id mustEqual "route-details"
       }
-    }
   }
 
   "href" - {
-    "must end with /route-details" in {
-      forAll(arbitrary[TaskStatus]) {
-        taskStatus =>
-          val task = RouteDetailsTask(taskStatus)
-          task.href(lrn)(frontendAppConfig) must endWith(s"/route-details/$lrn")
+    "must end with /route-details" in
+      forAll(arbitrary[TaskStatus]) { taskStatus =>
+        val task = RouteDetailsTask(taskStatus)
+        task.href(lrn)(frontendAppConfig) must endWith(s"/route-details/$lrn")
       }
-    }
   }
+
 }

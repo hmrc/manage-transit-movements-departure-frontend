@@ -45,7 +45,7 @@ abstract class TaskListTask extends Task {
   }
 
   def toTaskListItem(
-    lrn: LocalReferenceNumber
+      lrn: LocalReferenceNumber
   )(implicit messages: Messages, config: FrontendAppConfig): TaskListItem =
     TaskListItem(
       title = TaskListItemTitle(name.toText),
@@ -55,6 +55,7 @@ abstract class TaskListTask extends Task {
         case _                                             => Some(href(lrn))
       }
     )
+
 }
 
 object Task {
@@ -69,4 +70,5 @@ object Task {
     case GuaranteeDetailsTask.section => Some(GuaranteeDetailsTask(status))
     case _                            => None
   }
+
 }

@@ -57,4 +57,5 @@ class LockedControllerSpec extends SpecBase with AppWithDefaultMockFixtures with
       redirectLocation(result).value mustEqual frontendAppConfig.manageTransitMovementsDraftDeparturesUrl
     }
   }
+
 }

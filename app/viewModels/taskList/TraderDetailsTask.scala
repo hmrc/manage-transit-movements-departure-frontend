@@ -26,6 +26,7 @@ case class TraderDetailsTask(status: TaskStatus) extends TaskListTask {
 
   override def href(lrn: LocalReferenceNumber)(implicit config: FrontendAppConfig): String =
     config.traderDetailsFrontendUrl(lrn)
+
 }
 
 object TraderDetailsTask {

@@ -32,12 +32,12 @@ object DepartureMessages {
 
   implicit lazy val reads: Reads[DepartureMessages] = Json.reads[DepartureMessages]
 
-  implicit lazy val httpReads: HttpReads[DepartureMessages] = {
-    (_: String, _: String, response: HttpResponse) =>
-      response.status match {
-        case OK                     => response.json.as[DepartureMessages]
-        case NO_CONTENT | NOT_FOUND => DepartureMessages()
-        case _                      => throw UpstreamErrorResponse(response.body, response.status)
-      }
+  implicit lazy val httpReads: HttpReads[DepartureMessages] = { (_: String, _: String, response: HttpResponse) =>
+    response.status match {
+      case OK                     => response.json.as[DepartureMessages]
+      case NO_CONTENT | NOT_FOUND => DepartureMessages()
+      case _                      => throw UpstreamErrorResponse(response.body, response.status)
+    }
   }
+
 }

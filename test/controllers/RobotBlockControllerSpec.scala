@@ -30,4 +30,5 @@ class RobotBlockControllerSpec extends SpecBase with AppWithDefaultMockFixtures 
     status(result) mustEqual GONE
 
   }
+
 }

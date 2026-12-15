@@ -29,4 +29,5 @@ class SecurityDetailsTypePageSpec extends PageBehaviours {
 
     beRemovable[SecurityType](SecurityDetailsTypePage)
   }
+
 }

@@ -55,18 +55,21 @@ trait ViewBehaviours extends SpecBase with AppWithDefaultMockFixtures with ViewS
       .find(_.text() == "Accessibility statement")
       .get
 
-    getElementHref(link) mustEqual s"http://localhost:12346/accessibility-statement/manage-transit-movements?referrerUrl=$path&useServiceNavigation"
+    getElementHref(
+      link
+    ) mustEqual s"http://localhost:12346/accessibility-statement/manage-transit-movements?referrerUrl=$path&useServiceNavigation"
   }
 
-  "must not render language toggle" in {
+  "must not render language toggle" in
     assertElementDoesNotExist(doc, "hmrc-language-select")
-  }
 
   "must render 'page not working properly' link" in {
     val link = getElementByClass(doc, "hmrc-report-technical-issue")
 
     assertElementContainsText(link, "Is this page not working properly? (opens in new tab)")
-    getElementHref(link) mustEqual s"http://localhost:9250/contact/report-technical-problem?service=CTCTraders&referrerUrl=$path&useServiceNavigation"
+    getElementHref(
+      link
+    ) mustEqual s"http://localhost:9250/contact/report-technical-problem?service=CTCTraders&referrerUrl=$path&useServiceNavigation"
   }
 
   def pageWithTitle(args: Any*): Unit =
@@ -116,22 +119,18 @@ trait ViewBehaviours extends SpecBase with AppWithDefaultMockFixtures with ViewS
     }
 
   def pageWithoutHint(): Unit =
-    "must not render hint" in {
+    "must not render hint" in
       assertElementDoesNotExist(doc, "govuk-hint")
-    }
 
   def pageWithSubmitButton(expectedText: String): Unit =
     pageWithSubmitButton(doc, expectedText)
 
   def pageWithSubmitButton(doc: Document, expectedText: String): Unit =
-    pageWithButton(doc, expectedText) {
-      button => assertElementContainsId(button, "submit")
-    }
+    pageWithButton(doc, expectedText)(button => assertElementContainsId(button, "submit"))
 
   def pageWithoutSubmitButton(doc: Document): Unit =
-    "must not render submit button" in {
+    "must not render submit button" in
       assertNotRenderedById(doc, "submit")
-    }
 
   private def pageWithButton(doc: Document, expectedText: String)(additionalAssertions: Element => Assertion*): Unit =
     s"must render $expectedText button" in {
@@ -154,9 +153,8 @@ trait ViewBehaviours extends SpecBase with AppWithDefaultMockFixtures with ViewS
     }
 
   def pageWithoutBackLink(): Unit =
-    "must not render back link" in {
+    "must not render back link" in
       assertElementDoesNotExist(doc, "govuk-back-link")
-    }
 
   def pageWithContent(tag: String, expectedText: String): Unit =
     pageWithContent(doc, tag, expectedText)
@@ -167,7 +165,12 @@ trait ViewBehaviours extends SpecBase with AppWithDefaultMockFixtures with ViewS
   def pageWithPartialContent(tag: String, expectedText: String): Unit =
     pageWithContent(doc, tag, expectedText, _ `contains` _)
 
-  private def pageWithContent(doc: Document, tag: String, expectedText: String, condition: (String, String) => Boolean): Unit =
+  private def pageWithContent(
+      doc: Document,
+      tag: String,
+      expectedText: String,
+      condition: (String, String) => Boolean
+  ): Unit =
     s"must render $tag with text $expectedText" in {
       val elements = getElementsByTag(doc, tag)
       assertElementExists(elements, element => condition(element.text, expectedText))
@@ -200,4 +203,5 @@ trait ViewBehaviours extends SpecBase with AppWithDefaultMockFixtures with ViewS
 
   def pageWithButton(expectedText: String)(additionalAssertions: Element => Assertion*): Unit =
     pageWithButton(doc, expectedText)(additionalAssertions*)
+
 }

@@ -25,39 +25,36 @@ class DepartureMessageSpec extends SpecBase with ScalaCheckPropertyChecks with G
 
   "reads" - {
     "must deserialise" - {
-      "when json contains a message type" in {
-        forAll(nonEmptyString) {
-          value =>
-            val json = Json.parse(s"""
-                 |{
-                 |  "type" : "$value"
-                 |}
-                 |""".stripMargin)
+      "when json contains a message type" in
+        forAll(nonEmptyString) { value =>
+          val json = Json.parse(s"""
+                                   |{
+                                   |  "type" : "$value"
+                                   |}
+                                   |""".stripMargin)
 
-            val result = json.validate[DepartureMessage]
+          val result = json.validate[DepartureMessage]
 
-            val expectedResult = DepartureMessage(value)
+          val expectedResult = DepartureMessage(value)
 
-            result.get.mustEqual(expectedResult)
+          result.get.mustEqual(expectedResult)
         }
-      }
     }
 
     "must fail to deserialise" - {
-      "when json is in unexpected shape" in {
-        forAll(nonEmptyString, nonEmptyString) {
-          (key, value) =>
-            val json = Json.parse(s"""
-                 |{
-                 |  "$key" : "$value"
-                 |}
-                 |""".stripMargin)
+      "when json is in unexpected shape" in
+        forAll(nonEmptyString, nonEmptyString) { (key, value) =>
+          val json = Json.parse(s"""
+                                   |{
+                                   |  "$key" : "$value"
+                                   |}
+                                   |""".stripMargin)
 
-            val result = json.validate[DepartureMessage]
+          val result = json.validate[DepartureMessage]
 
-            result mustBe a[JsError]
+          result mustBe a[JsError]
         }
-      }
     }
   }
+
 }

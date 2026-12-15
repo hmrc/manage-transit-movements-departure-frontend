@@ -35,8 +35,11 @@ case class TaskListViewModel(tasks: Seq[TaskListTask], submissionState: Submissi
     }
   }
 
-  def taskListItems(lrn: LocalReferenceNumber)(implicit messages: Messages, config: FrontendAppConfig): Seq[TaskListItem] =
+  def taskListItems(
+      lrn: LocalReferenceNumber
+  )(implicit messages: Messages, config: FrontendAppConfig): Seq[TaskListItem] =
     tasks.map(_.toTaskListItem(lrn))
+
 }
 
 object TaskListViewModel {
@@ -67,14 +70,16 @@ object TaskListViewModel {
         task(RouteDetailsTask.section),
         task(TransportTask.section, Seq(TraderDetailsTask.section, RouteDetailsTask.section)),
         task(DocumentsTask.section),
-        task(ItemsTask.section, Seq(TraderDetailsTask.section, RouteDetailsTask.section, TransportTask.section, DocumentsTask.section)),
+        task(
+          ItemsTask.section,
+          Seq(TraderDetailsTask.section, RouteDetailsTask.section, TransportTask.section, DocumentsTask.section)
+        ),
         task(GuaranteeDetailsTask.section)
-      ).flatten.collect {
-        case task: TaskListTask => task
-      }
+      ).flatten.collect { case task: TaskListTask => task }
 
       new TaskListViewModel(tasks, userAnswers.status)
     }
+
   }
 
 }

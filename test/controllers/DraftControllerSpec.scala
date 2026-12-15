@@ -23,7 +23,11 @@ import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import play.api.test.FakeRequest
 import play.api.test.Helpers._
 
-class DraftControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class DraftControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   "draft controller" - {
     "when the preTaskList is incomplete and isPreLodgeEnabled false the next page will be a standardDeclaration page" in {
@@ -40,7 +44,9 @@ class DraftControllerSpec extends SpecBase with AppWithDefaultMockFixtures with 
 
         val result = route(app, request).value
 
-        redirectLocation(result).value mustEqual controllers.preTaskList.routes.StandardDeclarationController.onPageLoad(lrn).url
+        redirectLocation(result).value mustEqual controllers.preTaskList.routes.StandardDeclarationController
+          .onPageLoad(lrn)
+          .url
       }
 
     }
@@ -58,23 +64,23 @@ class DraftControllerSpec extends SpecBase with AppWithDefaultMockFixtures with 
 
         val result = route(app, request).value
 
-        redirectLocation(result).value mustEqual controllers.preTaskList.routes.AdditionalDeclarationTypeController.onPageLoad(lrn, NormalMode).url
+        redirectLocation(result).value mustEqual controllers.preTaskList.routes.AdditionalDeclarationTypeController
+          .onPageLoad(lrn, NormalMode)
+          .url
       }
 
     }
 
-    "preTaskList is complete and the document is incomplete" in {
-      forAll(arbitraryPreTaskListAnswers(emptyUserAnswers)) {
-        userAnswers =>
-          setExistingUserAnswers(userAnswers)
+    "preTaskList is complete and the document is incomplete" in
+      forAll(arbitraryPreTaskListAnswers(emptyUserAnswers)) { userAnswers =>
+        setExistingUserAnswers(userAnswers)
 
-          val request = FakeRequest(GET, routes.DraftController.draftRedirect(lrn).url)
+        val request = FakeRequest(GET, routes.DraftController.draftRedirect(lrn).url)
 
-          val result = route(app, request).value
+        val result = route(app, request).value
 
-          redirectLocation(result).value mustEqual controllers.routes.TaskListController.onPageLoad(lrn).url
+        redirectLocation(result).value mustEqual controllers.routes.TaskListController.onPageLoad(lrn).url
       }
-    }
 
   }
 

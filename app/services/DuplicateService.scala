@@ -24,12 +24,12 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class DuplicateService @Inject() (
-  cacheConnector: CacheConnector
+    cacheConnector: CacheConnector
 )(implicit ec: ExecutionContext) {
 
   def copyUserAnswers(
-    oldLocalReferenceNumber: LocalReferenceNumber,
-    newLocalReferenceNumber: LocalReferenceNumber
+      oldLocalReferenceNumber: LocalReferenceNumber,
+      newLocalReferenceNumber: LocalReferenceNumber
   )(implicit hc: HeaderCarrier): Future[Boolean] =
     cacheConnector.copy(oldLocalReferenceNumber, newLocalReferenceNumber)
 
@@ -41,4 +41,5 @@ class DuplicateService @Inject() (
 
   def doesIE028ExistForLrn(lrn: LocalReferenceNumber)(implicit hc: HeaderCarrier): Future[Boolean] =
     cacheConnector.getMessages(lrn).map(_.contains("IE028"))
+
 }

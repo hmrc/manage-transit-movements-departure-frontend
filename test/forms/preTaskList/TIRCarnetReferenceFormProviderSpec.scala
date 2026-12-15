@@ -34,24 +34,30 @@ class TIRCarnetReferenceFormProviderSpec extends StringFieldBehaviours {
 
     val fieldName = "value"
 
-    behave like fieldWithMaxLength(
-      form,
-      fieldName,
-      maxLength = maxLength,
-      lengthError = FormError(fieldName, maxLengthKey, Seq(maxLength))
+    behave.like(
+      fieldWithMaxLength(
+        form,
+        fieldName,
+        maxLength = maxLength,
+        lengthError = FormError(fieldName, maxLengthKey, Seq(maxLength))
+      )
     )
 
-    behave like mandatoryField(
-      form,
-      fieldName,
-      requiredError = FormError(fieldName, requiredKey)
+    behave.like(
+      mandatoryField(
+        form,
+        fieldName,
+        requiredError = FormError(fieldName, requiredKey)
+      )
     )
 
-    behave like fieldWithInvalidCharacters(
-      form,
-      fieldName,
-      error = FormError(fieldName, invalidCharactersKey, Seq(alphaNumericRegex.regex)),
-      maxLength
+    behave.like(
+      fieldWithInvalidCharacters(
+        form,
+        fieldName,
+        error = FormError(fieldName, invalidCharactersKey, Seq(alphaNumericRegex.regex)),
+        maxLength
+      )
     )
 
     "must not bind strings with an invalid format" in {
@@ -74,10 +80,9 @@ class TIRCarnetReferenceFormProviderSpec extends StringFieldBehaviours {
           "2085451"
         )
 
-        strs.foreach {
-          str =>
-            val result = form.bind(Map(fieldName -> str)).apply(fieldName)
-            result.value.value mustEqual str
+        strs.foreach { str =>
+          val result = form.bind(Map(fieldName -> str)).apply(fieldName)
+          result.value.value mustEqual str
         }
       }
 
@@ -92,10 +97,9 @@ class TIRCarnetReferenceFormProviderSpec extends StringFieldBehaviours {
           "23357415"
         )
 
-        strs.foreach {
-          str =>
-            val result = form.bind(Map(fieldName -> str)).apply(fieldName)
-            result.value.value mustEqual str
+        strs.foreach { str =>
+          val result = form.bind(Map(fieldName -> str)).apply(fieldName)
+          result.value.value mustEqual str
         }
       }
 
@@ -115,10 +119,9 @@ class TIRCarnetReferenceFormProviderSpec extends StringFieldBehaviours {
           "HX877242599"
         )
 
-        strs.foreach {
-          str =>
-            val result = form.bind(Map(fieldName -> str)).apply(fieldName)
-            result.value.value mustEqual str
+        strs.foreach { str =>
+          val result = form.bind(Map(fieldName -> str)).apply(fieldName)
+          result.value.value mustEqual str
         }
       }
     }
@@ -133,4 +136,5 @@ class TIRCarnetReferenceFormProviderSpec extends StringFieldBehaviours {
       result.value.value mustEqual "XE28707033"
     }
   }
+
 }

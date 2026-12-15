@@ -118,9 +118,7 @@ class MappingsSpec extends AnyFreeSpec with Matchers with OptionValues with Gene
     implicit val fooEnumerable: Enumerable[Foo] =
       Enumerable(
         Seq(Bar, Baz)
-          .map(
-            v => v.toString -> v
-          )*
+          .map(v => v.toString -> v)*
       )
 
     val testForm = Form(

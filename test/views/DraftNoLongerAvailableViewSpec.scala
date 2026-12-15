@@ -29,24 +29,29 @@ class DraftNoLongerAvailableViewSpec extends ViewBehaviours {
 
   override val prefix: String = "draftNoLongerAvailable"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent(
-    "p",
-    "You cannot access any drafts you created before the NCTS 5 update on 21 January. These will soon be deleted from your draft declarations."
+  behave.like(
+    pageWithContent(
+      "p",
+      "You cannot access any drafts you created before the NCTS 5 update on 21 January. These will soon be deleted from your draft declarations."
+    )
   )
 
-  behave like pageWithLink(
-    "make-new-departure",
-    "Make a new departure declaration",
-    "/manage-transit-movements/departures"
+  behave.like(
+    pageWithLink(
+      "make-new-departure",
+      "Make a new departure declaration",
+      "/manage-transit-movements/departures"
+    )
   )
 
-  behave like pageWithButton("Return to drafts") {
+  behave.like(pageWithButton("Return to drafts") {
     assertParentContainsAction(_, controllers.routes.DraftNoLongerAvailableController.onSubmit().url)
-  }
+  })
+
 }
