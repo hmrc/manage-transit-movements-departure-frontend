@@ -23,20 +23,18 @@ import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 class SectionSpec extends SpecBase with ScalaCheckPropertyChecks with Generators {
 
   "removeTitle" - {
-    "must remove title" in {
-      forAll(nonEmptyString) {
-        str =>
-          val section = Section(
-            sectionTitle = Some(str),
-            rows = Nil,
-            addAnotherLink = None
-          )
+    "must remove title" in
+      forAll(nonEmptyString) { str =>
+        val section = Section(
+          sectionTitle = Some(str),
+          rows = Nil,
+          addAnotherLink = None
+        )
 
-          val result = section.removeTitle()
+        val result = section.removeTitle()
 
-          result.sectionTitle must not be defined
+        result.sectionTitle must not be defined
       }
-    }
   }
 
 }

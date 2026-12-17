@@ -27,23 +27,19 @@ import views.html.SessionExpiredView
 import javax.inject.Inject
 
 class SessionExpiredController @Inject() (
-  val controllerComponents: MessagesControllerComponents,
-  val config: FrontendAppConfig,
-  view: SessionExpiredView
+    val controllerComponents: MessagesControllerComponents,
+    val config: FrontendAppConfig,
+    view: SessionExpiredView
 ) extends FrontendBaseController
     with I18nSupport
     with Logging {
 
-  def onPageLoad(lrn: Option[LocalReferenceNumber]): Action[AnyContent] = Action {
-    implicit request =>
-      lrn.foreach {
-        value => logger.info(s"Session timed out for LRN: $value")
-      }
-      Ok(view(lrn))
+  def onPageLoad(lrn: Option[LocalReferenceNumber]): Action[AnyContent] = Action { implicit request =>
+    lrn.foreach(value => logger.info(s"Session timed out for LRN: $value"))
+    Ok(view(lrn))
   }
 
-  def onSubmit(lrn: Option[LocalReferenceNumber]): Action[AnyContent] = Action {
-    _ =>
-      Redirect(config.loginUrl, Map("continue" -> Seq(config.loginContinueUrl)))
-  }
+  def onSubmit(lrn: Option[LocalReferenceNumber]): Action[AnyContent] =
+    Action(_ => Redirect(config.loginUrl, Map("continue" -> Seq(config.loginContinueUrl))))
+
 }

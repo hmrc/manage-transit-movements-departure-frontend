@@ -24,10 +24,12 @@ import models.journeyDomain.PreTaskListDomain
 import javax.inject.{Inject, Singleton}
 
 @Singleton
-class PreTaskListNavigatorProviderImpl @Inject() (val frontendAppConfig: FrontendAppConfig) extends PreTaskListNavigatorProvider {
+class PreTaskListNavigatorProviderImpl @Inject() (val frontendAppConfig: FrontendAppConfig)
+    extends PreTaskListNavigatorProvider {
 
   override def apply(mode: Mode): UserAnswersNavigator =
     new PreTaskListNavigator(mode, frontendAppConfig.isPreLodgeEnabled)
+
 }
 
 trait PreTaskListNavigatorProvider {
@@ -38,6 +40,7 @@ class PreTaskListNavigator(override val mode: Mode, preLodge: Boolean) extends U
 
   override type T = PreTaskListDomain
 
-  implicit override val reader: UserAnswersReader[PreTaskListDomain] =
+  override implicit val reader: UserAnswersReader[PreTaskListDomain] =
     PreTaskListDomain.reader(preLodge)
+
 }

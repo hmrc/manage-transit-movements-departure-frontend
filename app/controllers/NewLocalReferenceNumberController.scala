@@ -30,12 +30,12 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class NewLocalReferenceNumberController @Inject() (
-  override val messagesApi: MessagesApi,
-  identify: IdentifierAction,
-  formProvider: LocalReferenceNumberFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: NewLocalReferenceNumberView,
-  duplicateService: DuplicateService
+    override val messagesApi: MessagesApi,
+    identify: IdentifierAction,
+    formProvider: LocalReferenceNumberFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: NewLocalReferenceNumberView,
+    duplicateService: DuplicateService
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -44,31 +44,31 @@ class NewLocalReferenceNumberController @Inject() (
 
   private val form: Form[LocalReferenceNumber] = formProvider(prefix)
 
-  def onPageLoad(oldLocalReferenceNumber: LocalReferenceNumber): Action[AnyContent] = identify.async {
-    implicit request =>
+  def onPageLoad(oldLocalReferenceNumber: LocalReferenceNumber): Action[AnyContent] =
+    identify.async { implicit request =>
       duplicateService.doesIE028ExistForLrn(oldLocalReferenceNumber).map {
         case true  => Ok(view(form, oldLocalReferenceNumber))
         case false => Redirect(controllers.routes.ErrorController.badRequest())
       }
+    }
+
+  def onSubmit(oldLocalReferenceNumber: LocalReferenceNumber): Action[AnyContent] = identify.async { implicit request =>
+    form
+      .bindFromRequest()
+      .fold(
+        formWithErrors => Future.successful(BadRequest(view(formWithErrors, oldLocalReferenceNumber))),
+        newLocalReferenceNumber =>
+          duplicateService.doesDraftOrSubmissionExistForLrn(newLocalReferenceNumber).flatMap {
+            case true =>
+              val formWithErrors = form.withError(FormError("value", s"$prefix.error.alreadyExists"))
+              Future.successful(BadRequest(view(formWithErrors, oldLocalReferenceNumber)))
+            case false =>
+              duplicateService.copyUserAnswers(oldLocalReferenceNumber, newLocalReferenceNumber).map {
+                case true  => Redirect(controllers.routes.TaskListController.onPageLoad(newLocalReferenceNumber))
+                case false => Redirect(controllers.routes.ErrorController.technicalDifficulties())
+              }
+          }
+      )
   }
 
-  def onSubmit(oldLocalReferenceNumber: LocalReferenceNumber): Action[AnyContent] = identify.async {
-    implicit request =>
-      form
-        .bindFromRequest()
-        .fold(
-          formWithErrors => Future.successful(BadRequest(view(formWithErrors, oldLocalReferenceNumber))),
-          newLocalReferenceNumber =>
-            duplicateService.doesDraftOrSubmissionExistForLrn(newLocalReferenceNumber).flatMap {
-              case true =>
-                val formWithErrors = form.withError(FormError("value", s"$prefix.error.alreadyExists"))
-                Future.successful(BadRequest(view(formWithErrors, oldLocalReferenceNumber)))
-              case false =>
-                duplicateService.copyUserAnswers(oldLocalReferenceNumber, newLocalReferenceNumber) map {
-                  case true  => Redirect(controllers.routes.TaskListController.onPageLoad(newLocalReferenceNumber))
-                  case false => Redirect(controllers.routes.ErrorController.technicalDifficulties())
-                }
-            }
-        )
-  }
 }

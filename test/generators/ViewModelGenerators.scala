@@ -93,10 +93,9 @@ trait ViewModelGenerators {
   }
 
   implicit lazy val arbitrarySections: Arbitrary[List[Section]] = Arbitrary {
-    listWithMaxLength[Section]().retryUntil {
-      sections =>
-        val sectionTitles = sections.map(_.sectionTitle)
-        sectionTitles.distinct.size == sectionTitles.size
+    listWithMaxLength[Section]().retryUntil { sections =>
+      val sectionTitles = sections.map(_.sectionTitle)
+      sectionTitles.distinct.size == sectionTitles.size
     }
   }
 
@@ -216,13 +215,13 @@ trait ViewModelGenerators {
     }
   }
 
-  implicit def arbitraryTasks(implicit arbitraryTask: Arbitrary[TaskListTask]): Arbitrary[List[TaskListTask]] = Arbitrary {
-    listWithMaxLength[TaskListTask]()(arbitraryTask).retryUntil {
-      tasks =>
+  implicit def arbitraryTasks(implicit arbitraryTask: Arbitrary[TaskListTask]): Arbitrary[List[TaskListTask]] =
+    Arbitrary {
+      listWithMaxLength[TaskListTask]()(arbitraryTask).retryUntil { tasks =>
         val ids = tasks.map(_.id)
         ids.distinct.size == ids.size
+      }
     }
-  }
 
   implicit lazy val arbitraryFormError: Arbitrary[FormError] = Arbitrary {
     for {
@@ -275,9 +274,7 @@ trait ViewModelGenerators {
     for {
       radioItems   <- listWithMaxLength[RadioItem]()
       checkedIndex <- Gen.choose(0, radioItems.length - 1)
-    } yield radioItems.zipWithIndex.map {
-      case (radioItem, index) => radioItem.copy(checked = index == checkedIndex)
-    }
+    } yield radioItems.zipWithIndex.map { case (radioItem, index) => radioItem.copy(checked = index == checkedIndex) }
   }
 
   implicit lazy val arbitraryListItem: Arbitrary[ListItem] = Arbitrary {
@@ -287,4 +284,5 @@ trait ViewModelGenerators {
       removeUrl <- Gen.option(nonEmptyString)
     } yield ListItem(name, changeUrl, removeUrl)
   }
+
 }

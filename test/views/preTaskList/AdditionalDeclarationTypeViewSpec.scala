@@ -39,16 +39,19 @@ class AdditionalDeclarationTypeViewSpec extends EnumerableViewBehaviours[Additio
 
   override def values: Seq[AdditionalDeclarationType] = Seq(
     AdditionalDeclarationType("A", "for a standard customs declaration (under Article 162 of the Code)"),
-    AdditionalDeclarationType("D", "For lodging a standard customs declaration (such as referred to under code A) in accordance with Article 171 of the Code.")
+    AdditionalDeclarationType(
+      "D",
+      "For lodging a standard customs declaration (such as referred to under code A) in accordance with Article 171 of the Code."
+    )
   )
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithRadioItems()
+  behave.like(pageWithRadioItems())
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

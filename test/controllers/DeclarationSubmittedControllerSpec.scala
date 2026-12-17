@@ -34,7 +34,11 @@ import views.html.DeclarationSubmittedView
 
 import scala.concurrent.Future
 
-class DeclarationSubmittedControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class DeclarationSubmittedControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockCacheConnector: CacheConnector = mock[CacheConnector]
 
@@ -52,54 +56,51 @@ class DeclarationSubmittedControllerSpec extends SpecBase with AppWithDefaultMoc
 
     "departureDeclarationSubmitted" - {
 
-      lazy val declarationSubmittedRoute: String = routes.DeclarationSubmittedController.departureDeclarationSubmitted(lrn).url
+      lazy val declarationSubmittedRoute: String =
+        routes.DeclarationSubmittedController.departureDeclarationSubmitted(lrn).url
 
-      "must return OK and the correct view for a GET" in {
-        forAll(arbitrary[CustomsOffice]) {
-          officeOfDestination =>
-            beforeEach()
+      "must return OK and the correct view for a GET" in
+        forAll(arbitrary[CustomsOffice]) { officeOfDestination =>
+          beforeEach()
 
-            when(mockCacheConnector.getMessages(any())(any()))
-              .thenReturn(Future.successful(DepartureMessages(Seq(DepartureMessage("IE015")))))
+          when(mockCacheConnector.getMessages(any())(any()))
+            .thenReturn(Future.successful(DepartureMessages(Seq(DepartureMessage("IE015")))))
 
-            val userAnswers = emptyUserAnswers.setValue(OfficeOfDestinationPage, officeOfDestination)
-            setExistingUserAnswers(userAnswers)
+          val userAnswers = emptyUserAnswers.setValue(OfficeOfDestinationPage, officeOfDestination)
+          setExistingUserAnswers(userAnswers)
 
-            val request = FakeRequest(GET, declarationSubmittedRoute)
+          val request = FakeRequest(GET, declarationSubmittedRoute)
 
-            val result = route(app, request).value
+          val result = route(app, request).value
 
-            val view = injector.instanceOf[DeclarationSubmittedView]
+          val view = injector.instanceOf[DeclarationSubmittedView]
 
-            status(result) mustEqual OK
+          status(result) mustEqual OK
 
-            contentAsString(result) mustEqual
-              view(lrn, officeOfDestination)(request, messages).toString
+          contentAsString(result) mustEqual
+            view(lrn, officeOfDestination)(request, messages).toString
 
-            verify(mockCacheConnector).getMessages(eqTo(lrn))(any())
+          verify(mockCacheConnector).getMessages(eqTo(lrn))(any())
         }
-      }
 
-      "must return Internal server error when IE015 not found" in {
-        forAll(arbitrary[CustomsOffice]) {
-          officeOfDestination =>
-            beforeEach()
+      "must return Internal server error when IE015 not found" in
+        forAll(arbitrary[CustomsOffice]) { officeOfDestination =>
+          beforeEach()
 
-            when(mockCacheConnector.getMessages(any())(any()))
-              .thenReturn(Future.successful(DepartureMessages(Nil)))
+          when(mockCacheConnector.getMessages(any())(any()))
+            .thenReturn(Future.successful(DepartureMessages(Nil)))
 
-            val userAnswers = emptyUserAnswers.setValue(OfficeOfDestinationPage, officeOfDestination)
-            setExistingUserAnswers(userAnswers)
+          val userAnswers = emptyUserAnswers.setValue(OfficeOfDestinationPage, officeOfDestination)
+          setExistingUserAnswers(userAnswers)
 
-            val request = FakeRequest(GET, declarationSubmittedRoute)
+          val request = FakeRequest(GET, declarationSubmittedRoute)
 
-            val result = route(app, request).value
+          val result = route(app, request).value
 
-            status(result) mustEqual INTERNAL_SERVER_ERROR
+          status(result) mustEqual INTERNAL_SERVER_ERROR
 
-            verify(mockCacheConnector).getMessages(eqTo(lrn))(any())
+          verify(mockCacheConnector).getMessages(eqTo(lrn))(any())
         }
-      }
 
       "must redirect to Technical Difficulties Page for a GET if office of destination not found in user answers" in {
         setExistingUserAnswers(emptyUserAnswers)
@@ -128,54 +129,51 @@ class DeclarationSubmittedControllerSpec extends SpecBase with AppWithDefaultMoc
 
     "departureAmendmentSubmitted" - {
 
-      lazy val declarationSubmittedRoute: String = routes.DeclarationSubmittedController.departureAmendmentSubmitted(lrn).url
+      lazy val declarationSubmittedRoute: String =
+        routes.DeclarationSubmittedController.departureAmendmentSubmitted(lrn).url
 
-      "must return OK and the correct view for a GET" in {
-        forAll(arbitrary[CustomsOffice]) {
-          officeOfDestination =>
-            beforeEach()
+      "must return OK and the correct view for a GET" in
+        forAll(arbitrary[CustomsOffice]) { officeOfDestination =>
+          beforeEach()
 
-            when(mockCacheConnector.getMessages(any())(any()))
-              .thenReturn(Future.successful(DepartureMessages(Seq(DepartureMessage("IE013")))))
+          when(mockCacheConnector.getMessages(any())(any()))
+            .thenReturn(Future.successful(DepartureMessages(Seq(DepartureMessage("IE013")))))
 
-            val userAnswers = emptyUserAnswers.setValue(OfficeOfDestinationPage, officeOfDestination)
-            setExistingUserAnswers(userAnswers)
+          val userAnswers = emptyUserAnswers.setValue(OfficeOfDestinationPage, officeOfDestination)
+          setExistingUserAnswers(userAnswers)
 
-            val request = FakeRequest(GET, declarationSubmittedRoute)
+          val request = FakeRequest(GET, declarationSubmittedRoute)
 
-            val result = route(app, request).value
+          val result = route(app, request).value
 
-            val view = injector.instanceOf[DeclarationSubmittedView]
+          val view = injector.instanceOf[DeclarationSubmittedView]
 
-            status(result) mustEqual OK
+          status(result) mustEqual OK
 
-            contentAsString(result) mustEqual
-              view(lrn, officeOfDestination)(request, messages).toString
+          contentAsString(result) mustEqual
+            view(lrn, officeOfDestination)(request, messages).toString
 
-            verify(mockCacheConnector).getMessages(eqTo(lrn))(any())
+          verify(mockCacheConnector).getMessages(eqTo(lrn))(any())
         }
-      }
 
-      "must return Internal server error when IE013 not found" in {
-        forAll(arbitrary[CustomsOffice]) {
-          officeOfDestination =>
-            beforeEach()
+      "must return Internal server error when IE013 not found" in
+        forAll(arbitrary[CustomsOffice]) { officeOfDestination =>
+          beforeEach()
 
-            when(mockCacheConnector.getMessages(any())(any()))
-              .thenReturn(Future.successful(DepartureMessages(Nil)))
+          when(mockCacheConnector.getMessages(any())(any()))
+            .thenReturn(Future.successful(DepartureMessages(Nil)))
 
-            val userAnswers = emptyUserAnswers.setValue(OfficeOfDestinationPage, officeOfDestination)
-            setExistingUserAnswers(userAnswers)
+          val userAnswers = emptyUserAnswers.setValue(OfficeOfDestinationPage, officeOfDestination)
+          setExistingUserAnswers(userAnswers)
 
-            val request = FakeRequest(GET, declarationSubmittedRoute)
+          val request = FakeRequest(GET, declarationSubmittedRoute)
 
-            val result = route(app, request).value
+          val result = route(app, request).value
 
-            status(result) mustEqual INTERNAL_SERVER_ERROR
+          status(result) mustEqual INTERNAL_SERVER_ERROR
 
-            verify(mockCacheConnector).getMessages(eqTo(lrn))(any())
+          verify(mockCacheConnector).getMessages(eqTo(lrn))(any())
         }
-      }
 
       "must redirect to Technical Difficulties Page for a GET if office of destination not found in user answers" in {
         setExistingUserAnswers(emptyUserAnswers)
@@ -202,4 +200,5 @@ class DeclarationSubmittedControllerSpec extends SpecBase with AppWithDefaultMoc
       }
     }
   }
+
 }

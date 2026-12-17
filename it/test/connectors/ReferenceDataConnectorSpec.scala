@@ -29,7 +29,11 @@ import play.api.inject.guice.GuiceApplicationBuilder
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
-class ReferenceDataConnectorSpec extends ItSpecBase with WireMockServerHandler with ScalaCheckPropertyChecks with EitherValues {
+class ReferenceDataConnectorSpec
+    extends ItSpecBase
+    with WireMockServerHandler
+    with ScalaCheckPropertyChecks
+    with EitherValues {
 
   private val baseUrl = "customs-reference-data/test-only"
 
@@ -54,27 +58,27 @@ class ReferenceDataConnectorSpec extends ItSpecBase with WireMockServerHandler w
 
       val json: String =
         """
-            |[
-            |  {
-            |    "customsOfficeLsd": {
-            |      "languageCode": "EN",
-            |      "customsOfficeUsualName": "Glasgow Airport"
-            |    },
-            |    "phoneNumber": "+44(0)300 106 3520",
-            |    "referenceNumber": "GB000054",
-            |    "countryCode": "GB"
-            |  },
-            |  {
-            |    "customsOfficeLsd": {
-            |      "languageCode": "EN",
-            |      "customsOfficeUsualName": "Belfast International Airport"
-            |    },
-            |    "phoneNumber": "+44 (0)3000 575 988",
-            |    "referenceNumber": "XI000014",
-            |    "countryCode": "XI"
-            |  }
-            |]
-            |""".stripMargin
+          |[
+          |  {
+          |    "customsOfficeLsd": {
+          |      "languageCode": "EN",
+          |      "customsOfficeUsualName": "Glasgow Airport"
+          |    },
+          |    "phoneNumber": "+44(0)300 106 3520",
+          |    "referenceNumber": "GB000054",
+          |    "countryCode": "GB"
+          |  },
+          |  {
+          |    "customsOfficeLsd": {
+          |      "languageCode": "EN",
+          |      "customsOfficeUsualName": "Belfast International Airport"
+          |    },
+          |    "phoneNumber": "+44 (0)3000 575 988",
+          |    "referenceNumber": "XI000014",
+          |    "countryCode": "XI"
+          |  }
+          |]
+          |""".stripMargin
 
       "must return a successful future response with a sequence of CustomsOffices" in {
         val countryIds = Seq("GB", "XI")
@@ -96,7 +100,11 @@ class ReferenceDataConnectorSpec extends ItSpecBase with WireMockServerHandler w
       "must throw a NoReferenceDataFoundException for an empty response" in {
         val countryId = "AR"
         val url       = s"/$baseUrl/lists/CustomsOffices?countryCodes=AR&roles=DEP"
-        checkNoReferenceDataFoundResponse(url, emptyResponseJson, connector.getCustomsOfficesOfDepartureForCountry(countryId))
+        checkNoReferenceDataFoundResponse(
+          url,
+          emptyResponseJson,
+          connector.getCustomsOfficesOfDepartureForCountry(countryId)
+        )
       }
 
       "must return an exception when an error response is returned" in {
@@ -111,13 +119,13 @@ class ReferenceDataConnectorSpec extends ItSpecBase with WireMockServerHandler w
 
       def countriesResponseCTJson: String =
         """
-            |[
-            |    {
-            |      "key": "GB",
-            |      "value": "United Kingdom"
-            |    }
-            |  ]
-            |""".stripMargin
+          |[
+          |    {
+          |      "key": "GB",
+          |      "value": "United Kingdom"
+          |    }
+          |  ]
+          |""".stripMargin
       "must return Seq of Country when successful" in {
         val countryId = "GB"
         server.stubFor(
@@ -133,7 +141,11 @@ class ReferenceDataConnectorSpec extends ItSpecBase with WireMockServerHandler w
 
       "must throw a NoReferenceDataFoundException for an empty response" in {
         val countryId = "AD"
-        checkNoReferenceDataFoundResponse(url(countryId), emptyResponseJson, connector.getCountryCodesCTCCountry(countryId))
+        checkNoReferenceDataFoundResponse(
+          url(countryId),
+          emptyResponseJson,
+          connector.getCountryCodesCTCCountry(countryId)
+        )
       }
 
       "must return an exception when an error response is returned" in {
@@ -146,13 +158,13 @@ class ReferenceDataConnectorSpec extends ItSpecBase with WireMockServerHandler w
       def url(countryId: String) = s"/$baseUrl/lists/CountryCustomsSecurityAgreementArea?keys=$countryId"
       def countriesResponseAAJson: String =
         """
-            |[
-            |    {
-            |      "key": "GB",
-            |      "value": "United Kingdom"
-            |    }
-            |  ]
-            |""".stripMargin
+          |[
+          |    {
+          |      "key": "GB",
+          |      "value": "United Kingdom"
+          |    }
+          |  ]
+          |""".stripMargin
       "must return Seq of Country when successful" in {
         val countryId = "GB"
         server.stubFor(
@@ -168,7 +180,11 @@ class ReferenceDataConnectorSpec extends ItSpecBase with WireMockServerHandler w
 
       "must throw a NoReferenceDataFoundException for an empty response" in {
         val countryId = "AD"
-        checkNoReferenceDataFoundResponse(url(countryId), emptyResponseJson, connector.getCountryCustomsSecurityAgreementAreaCountry(countryId))
+        checkNoReferenceDataFoundResponse(
+          url(countryId),
+          emptyResponseJson,
+          connector.getCountryCustomsSecurityAgreementAreaCountry(countryId)
+        )
       }
 
       "must return an exception when an error response is returned" in {
@@ -181,13 +197,13 @@ class ReferenceDataConnectorSpec extends ItSpecBase with WireMockServerHandler w
       def url(countryId: String) = s"/$baseUrl/lists/CountryCodesCommunity?keys=$countryId"
       def countriesResponseCommunity: String =
         """
-            |[
-            |    {
-            |      "key": "GB",
-            |      "value": "United Kingdom"
-            |    }
-            |  ]
-            |""".stripMargin
+          |[
+          |    {
+          |      "key": "GB",
+          |      "value": "United Kingdom"
+          |    }
+          |  ]
+          |""".stripMargin
       "must return Seq of Country when successful" in {
         val countryId = "GB"
         server.stubFor(
@@ -203,7 +219,11 @@ class ReferenceDataConnectorSpec extends ItSpecBase with WireMockServerHandler w
 
       "must throw a NoReferenceDataFoundException for an empty response" in {
         val countryId = "AD"
-        checkNoReferenceDataFoundResponse(url(countryId), emptyResponseJson, connector.getCountryCodeCommunityCountry(countryId))
+        checkNoReferenceDataFoundResponse(
+          url(countryId),
+          emptyResponseJson,
+          connector.getCountryCodeCommunityCountry(countryId)
+        )
       }
 
       "must return an exception when an error response is returned" in {
@@ -216,17 +236,17 @@ class ReferenceDataConnectorSpec extends ItSpecBase with WireMockServerHandler w
       val url = s"/$baseUrl/lists/DeclarationTypeSecurity"
       def securityTypesResponseJson: String =
         """
-            |[
-            |    {
-            |      "key": "2",
-            |      "value": "EXS"
-            |    },
-            |    {
-            |      "key": "3",
-            |      "value": "ENS &amp; EXS"
-            |    }
-            |]
-            |""".stripMargin
+          |[
+          |    {
+          |      "key": "2",
+          |      "value": "EXS"
+          |    },
+          |    {
+          |      "key": "3",
+          |      "value": "ENS &amp; EXS"
+          |    }
+          |]
+          |""".stripMargin
 
       "must return Seq of security types when successful" in {
         server.stubFor(
@@ -243,30 +263,28 @@ class ReferenceDataConnectorSpec extends ItSpecBase with WireMockServerHandler w
         connector.getSecurityTypes().futureValue.value mustEqual expectedResult
       }
 
-      "must throw a NoReferenceDataFoundException for an empty response" in {
+      "must throw a NoReferenceDataFoundException for an empty response" in
         checkNoReferenceDataFoundResponse(url, emptyResponseJson, connector.getSecurityTypes())
-      }
 
-      "must return an exception when an error response is returned" in {
+      "must return an exception when an error response is returned" in
         checkErrorResponse(url, connector.getSecurityTypes())
-      }
     }
 
     "getDeclarationTypes" - {
       val url = s"/$baseUrl/lists/DeclarationType"
       def declarationTypesResponseJson: String =
         """
-            |[
-            |    {
-            |      "key": "T2",
-            |      "value": "Goods having the customs status of Union goods, which are placed under the common transit procedure"
-            |    },
-            |    {
-            |      "key": "TIR",
-            |      "value": "TIR carnet"
-            |    }
-            |  ]
-            |""".stripMargin
+          |[
+          |    {
+          |      "key": "T2",
+          |      "value": "Goods having the customs status of Union goods, which are placed under the common transit procedure"
+          |    },
+          |    {
+          |      "key": "TIR",
+          |      "value": "TIR carnet"
+          |    }
+          |  ]
+          |""".stripMargin
       "must return Seq of declaration types when successful" in {
         server.stubFor(
           get(urlEqualTo(url))
@@ -275,37 +293,38 @@ class ReferenceDataConnectorSpec extends ItSpecBase with WireMockServerHandler w
         )
 
         val expectedResult = NonEmptySet.of(
-          DeclarationType("T2", "Goods having the customs status of Union goods, which are placed under the common transit procedure"),
+          DeclarationType(
+            "T2",
+            "Goods having the customs status of Union goods, which are placed under the common transit procedure"
+          ),
           DeclarationType("TIR", "TIR carnet")
         )
 
         connector.getDeclarationTypes().futureValue.value mustEqual expectedResult
       }
 
-      "must throw a NoReferenceDataFoundException for an empty response" in {
+      "must throw a NoReferenceDataFoundException for an empty response" in
         checkNoReferenceDataFoundResponse(url, emptyResponseJson, connector.getDeclarationTypes())
-      }
 
-      "must return an exception when an error response is returned" in {
+      "must return an exception when an error response is returned" in
         checkErrorResponse(url, connector.getDeclarationTypes())
-      }
     }
 
     "getAdditionalDeclarationTypes" - {
       val url = s"/$baseUrl/lists/DeclarationTypeAdditional"
       def additionalDeclarationTypesResponseJson: String =
         """
-            |[
-            |    {
-            |      "key": "A",
-            |      "value": "for a standard customs declaration (under Article 162 of the Code)"
-            |    },
-            |    {
-            |      "key": "D",
-            |      "value": "For lodging a standard customs declaration (such as referred to under code A) in accordance with Article 171 of the Code."
-            |    }
-            |  ]
-            |""".stripMargin
+          |[
+          |    {
+          |      "key": "A",
+          |      "value": "for a standard customs declaration (under Article 162 of the Code)"
+          |    },
+          |    {
+          |      "key": "D",
+          |      "value": "For lodging a standard customs declaration (such as referred to under code A) in accordance with Article 171 of the Code."
+          |    }
+          |  ]
+          |""".stripMargin
       "must return Seq of additional declaration types when successful" in {
         server.stubFor(
           get(urlEqualTo(url))
@@ -326,18 +345,20 @@ class ReferenceDataConnectorSpec extends ItSpecBase with WireMockServerHandler w
         connector.getAdditionalDeclarationTypes().futureValue.value mustEqual expectedResult
       }
 
-      "must throw a NoReferenceDataFoundException for an empty response" in {
+      "must throw a NoReferenceDataFoundException for an empty response" in
         checkNoReferenceDataFoundResponse(url, emptyResponseJson, connector.getAdditionalDeclarationTypes())
-      }
 
-      "must return an exception when an error response is returned" in {
+      "must return an exception when an error response is returned" in
         checkErrorResponse(url, connector.getAdditionalDeclarationTypes())
-      }
     }
 
   }
 
-  private def checkNoReferenceDataFoundResponse(url: String, response: String, result: => Future[Either[Exception, ?]]): Assertion = {
+  private def checkNoReferenceDataFoundResponse(
+      url: String,
+      response: String,
+      result: => Future[Either[Exception, ?]]
+  ): Assertion = {
     server.stubFor(
       get(urlEqualTo(url))
         .willReturn(okJson(response))
@@ -349,18 +370,17 @@ class ReferenceDataConnectorSpec extends ItSpecBase with WireMockServerHandler w
   private def checkErrorResponse(url: String, result: => Future[Either[Exception, ?]]): Assertion = {
     val errorResponses: Gen[Int] = Gen.chooseNum(400: Int, 599: Int)
 
-    forAll(errorResponses) {
-      errorResponse =>
-        server.stubFor(
-          get(urlEqualTo(url))
-            .withHeader("Accept", equalTo("application/vnd.hmrc.1.0+json"))
-            .willReturn(
-              aResponse()
-                .withStatus(errorResponse)
-            )
-        )
+    forAll(errorResponses) { errorResponse =>
+      server.stubFor(
+        get(urlEqualTo(url))
+          .withHeader("Accept", equalTo("application/vnd.hmrc.1.0+json"))
+          .willReturn(
+            aResponse()
+              .withStatus(errorResponse)
+          )
+      )
 
-        result.futureValue.left.value mustBe an[Exception]
+      result.futureValue.left.value mustBe an[Exception]
     }
   }
 

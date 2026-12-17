@@ -27,6 +27,7 @@ class FakeDataRequiredAction(userAnswers: UserAnswers) extends ActionRefiner[Opt
   override protected def refine[A](request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] =
     Future.successful(Right(DataRequest(request.request, request.eoriNumber, userAnswers)))
 
-  implicit override protected val executionContext: ExecutionContext =
+  override protected implicit val executionContext: ExecutionContext =
     scala.concurrent.ExecutionContext.Implicits.global
+
 }

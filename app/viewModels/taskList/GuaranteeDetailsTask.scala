@@ -26,6 +26,7 @@ case class GuaranteeDetailsTask(status: TaskStatus) extends TaskListTask {
 
   override def href(lrn: LocalReferenceNumber)(implicit config: FrontendAppConfig): String =
     config.guaranteeDetailsFrontendUrl(lrn)
+
 }
 
 object GuaranteeDetailsTask {

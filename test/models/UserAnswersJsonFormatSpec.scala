@@ -44,19 +44,19 @@ class UserAnswersJsonFormatSpec extends SpecBase with ScalaCheckPropertyChecks w
     "being passed between backend and frontend" - {
 
       val json: JsValue = Json.parse(s"""
-           |{
-           |    "lrn" : "$lrn",
-           |    "eoriNumber" : "${eoriNumber.value}",
-           |    "data" : {},
-           |    "tasks" : {
-           |        "task1" : "completed",
-           |        "task2" : "in-progress",
-           |        "task3" : "not-started",
-           |        "task4" : "cannot-start-yet"
-           |    },
-           |    "isSubmitted" : "notSubmitted"
-           |}
-           |""".stripMargin)
+                                        |{
+                                        |    "lrn" : "$lrn",
+                                        |    "eoriNumber" : "${eoriNumber.value}",
+                                        |    "data" : {},
+                                        |    "tasks" : {
+                                        |        "task1" : "completed",
+                                        |        "task2" : "in-progress",
+                                        |        "task3" : "not-started",
+                                        |        "task4" : "cannot-start-yet"
+                                        |    },
+                                        |    "isSubmitted" : "notSubmitted"
+                                        |}
+                                        |""".stripMargin)
 
       "read correctly" in {
         val result = json.as[UserAnswers]
@@ -75,4 +75,5 @@ class UserAnswersJsonFormatSpec extends SpecBase with ScalaCheckPropertyChecks w
     }
 
   }
+
 }

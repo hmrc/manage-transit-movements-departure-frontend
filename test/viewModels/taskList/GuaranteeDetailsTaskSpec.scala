@@ -22,7 +22,11 @@ import org.scalacheck.Arbitrary.arbitrary
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import viewModels.taskList.TaskStatus.*
 
-class GuaranteeDetailsTaskSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class GuaranteeDetailsTaskSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   "name" - {
     "must be Guarantee Details" - {
@@ -65,22 +69,19 @@ class GuaranteeDetailsTaskSpec extends SpecBase with AppWithDefaultMockFixtures 
   }
 
   "id" - {
-    "must be guarantee-details" in {
-      forAll(arbitrary[TaskStatus]) {
-        taskStatus =>
-          val task = GuaranteeDetailsTask(taskStatus)
-          task.id mustEqual "guarantee-details"
+    "must be guarantee-details" in
+      forAll(arbitrary[TaskStatus]) { taskStatus =>
+        val task = GuaranteeDetailsTask(taskStatus)
+        task.id mustEqual "guarantee-details"
       }
-    }
   }
 
   "href" - {
-    "must end with /guarantee-details" in {
-      forAll(arbitrary[TaskStatus]) {
-        taskStatus =>
-          val task = GuaranteeDetailsTask(taskStatus)
-          task.href(lrn)(frontendAppConfig) must endWith(s"/guarantee-details/$lrn")
+    "must end with /guarantee-details" in
+      forAll(arbitrary[TaskStatus]) { taskStatus =>
+        val task = GuaranteeDetailsTask(taskStatus)
+        task.href(lrn)(frontendAppConfig) must endWith(s"/guarantee-details/$lrn")
       }
-    }
   }
+
 }

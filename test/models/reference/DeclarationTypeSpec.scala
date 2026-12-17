@@ -26,75 +26,65 @@ class DeclarationTypeSpec extends SpecBase with ScalaCheckPropertyChecks with Ge
 
   "DeclarationType" - {
 
-    "must serialise" in {
-      forAll(Gen.alphaNumStr, Gen.alphaNumStr) {
-        (code, description) =>
-          val declarationType = DeclarationType(code, description)
-          Json.toJson(declarationType) mustEqual Json.parse(s"""
-              |{
-              |  "code": "$code",
-              |  "description": "$description"
-              |}
-              |""".stripMargin)
+    "must serialise" in
+      forAll(Gen.alphaNumStr, Gen.alphaNumStr) { (code, description) =>
+        val declarationType = DeclarationType(code, description)
+        Json.toJson(declarationType) mustEqual Json.parse(s"""
+                                                             |{
+                                                             |  "code": "$code",
+                                                             |  "description": "$description"
+                                                             |}
+                                                             |""".stripMargin)
       }
-    }
 
     "must deserialise" - {
-      "when json contains a declaration type" in {
-        forAll(nonEmptyString, nonEmptyString) {
-          (code, description) =>
-            val declarationType = DeclarationType(code, description)
-            Json
-              .parse(s"""
-                         |{
-                         |  "key": "$code",
-                         |  "value": "$description"
-                         |}
-                         |""".stripMargin)
-              .as[DeclarationType](DeclarationType.reads) mustEqual declarationType
-        }
-      }
-    }
-
-    "must read from mongo" in {
-      forAll(nonEmptyString, nonEmptyString) {
-        (code, description) =>
+      "when json contains a declaration type" in
+        forAll(nonEmptyString, nonEmptyString) { (code, description) =>
           val declarationType = DeclarationType(code, description)
           Json
             .parse(s"""
-                 |{
-                 |  "code": "$code",
-                 |  "description": "$description"
-                 |}
-                 |""".stripMargin)
-            .as[DeclarationType] mustEqual declarationType
-      }
+                      |{
+                      |  "key": "$code",
+                      |  "value": "$description"
+                      |}
+                      |""".stripMargin)
+            .as[DeclarationType](DeclarationType.reads) mustEqual declarationType
+        }
     }
+
+    "must read from mongo" in
+      forAll(nonEmptyString, nonEmptyString) { (code, description) =>
+        val declarationType = DeclarationType(code, description)
+        Json
+          .parse(s"""
+                    |{
+                    |  "code": "$code",
+                    |  "description": "$description"
+                    |}
+                    |""".stripMargin)
+          .as[DeclarationType] mustEqual declarationType
+      }
 
     "must fail to deserialise" - {
-      "when json is in unexpected shape" in {
-        forAll(nonEmptyString, nonEmptyString) {
-          (key, value) =>
-            val json = Json.parse(s"""
-                 |{
-                 |  "$key" : "$value"
-                 |}
-                 |""".stripMargin)
+      "when json is in unexpected shape" in
+        forAll(nonEmptyString, nonEmptyString) { (key, value) =>
+          val json = Json.parse(s"""
+                                   |{
+                                   |  "$key" : "$value"
+                                   |}
+                                   |""".stripMargin)
 
-            val result = json.validate[DeclarationType]
+          val result = json.validate[DeclarationType]
 
-            result mustBe a[JsError]
+          result mustBe a[JsError]
         }
-      }
     }
 
-    "must format as string" in {
-      forAll(nonEmptyString, nonEmptyString) {
-        (code, description) =>
-          val declarationType = DeclarationType(code, description)
-          declarationType.toString mustEqual s"$code - $description"
+    "must format as string" in
+      forAll(nonEmptyString, nonEmptyString) { (code, description) =>
+        val declarationType = DeclarationType(code, description)
+        declarationType.toString mustEqual s"$code - $description"
       }
-    }
   }
 
 }

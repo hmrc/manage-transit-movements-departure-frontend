@@ -139,4 +139,5 @@ class ProcedureTypeControllerSpec extends SpecBase with AppWithDefaultMockFixtur
       redirectLocation(result).value mustEqual controllers.routes.SessionExpiredController.onPageLoad(Some(lrn)).url
     }
   }
+
 }

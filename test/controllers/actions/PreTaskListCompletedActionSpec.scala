@@ -36,25 +36,27 @@ class PreTaskListCompletedActionSpec extends SpecBase with ScalaCheckPropertyChe
       val request = DataRequest(fakeRequest, eoriNumber, emptyUserAnswers.copy(tasks = tasks))
       filter(request)
     }
+
   }
 
   "CheckTaskAlreadyCompletedAction" - {
 
-    "return None if dependent section is incomplete" in {
-      forAll(arbitrary[TaskStatus](arbitraryIncompleteTaskStatus)) {
-        taskStatus =>
-          val action = new Harness()
-          val tasks  = Map(PreTaskListTask.section -> taskStatus)
-          val result = action.callFilter(tasks).futureValue
-          result must not be defined
+    "return None if dependent section is incomplete" in
+      forAll(arbitrary[TaskStatus](arbitraryIncompleteTaskStatus)) { taskStatus =>
+        val action = new Harness()
+        val tasks  = Map(PreTaskListTask.section -> taskStatus)
+        val result = action.callFilter(tasks).futureValue
+        result must not be defined
       }
-    }
 
     "return to task list page if section has already been completed" in {
       val action = new Harness()
       val tasks  = Map(PreTaskListTask.section -> TaskStatus.Completed)
       val result = action.callFilter(tasks).map(_.value)
-      redirectLocation(result).value mustEqual controllers.routes.TaskListController.onPageLoad(emptyUserAnswers.lrn).url
+      redirectLocation(result).value mustEqual controllers.routes.TaskListController
+        .onPageLoad(emptyUserAnswers.lrn)
+        .url
     }
   }
+
 }

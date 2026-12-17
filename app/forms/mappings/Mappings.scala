@@ -25,30 +25,37 @@ trait Mappings extends Formatters with Constraints {
   protected def text(errorKey: String = "error.required", args: Seq[Any] = Seq.empty): FieldMapping[String] =
     adaptedText(errorKey, args)(identity)
 
-  protected def adaptedText(errorKey: String = "error.required", args: Seq[Any] = Seq.empty)(f: String => String): FieldMapping[String] =
+  protected def adaptedText(errorKey: String = "error.required", args: Seq[Any] = Seq.empty)(
+      f: String => String
+  ): FieldMapping[String] =
     of(stringFormatter(errorKey, args)(f))
 
-  protected def boolean(requiredKey: String = "error.required", invalidKey: String = "error.boolean", args: Seq[Any] = Seq.empty): FieldMapping[Boolean] =
+  protected def boolean(
+      requiredKey: String = "error.required",
+      invalidKey: String = "error.boolean",
+      args: Seq[Any] = Seq.empty
+  ): FieldMapping[Boolean] =
     of(booleanFormatter(requiredKey, invalidKey, args))
 
   protected def enumerable[A <: Radioable[A]](
-    requiredKey: String = "error.required",
-    invalidKey: String = "error.invalid"
+      requiredKey: String = "error.required",
+      invalidKey: String = "error.invalid"
   )(implicit ev: Enumerable[A]): FieldMapping[A] =
     of(enumerableFormatter[A](requiredKey, invalidKey))
 
   protected def lrn(
-    requiredKey: String,
-    lengthKey: String,
-    invalidCharactersKey: String,
-    invalidFormatKey: String
+      requiredKey: String,
+      lengthKey: String,
+      invalidCharactersKey: String,
+      invalidFormatKey: String
   ): FieldMapping[LocalReferenceNumber] =
     of(lrnFormatter(requiredKey, lengthKey, invalidCharactersKey, invalidFormatKey))
 
   protected def selectable[T <: Selectable](
-    selectableList: SelectableList[T],
-    errorKey: String = "error.required",
-    args: Seq[Any] = Seq.empty
+      selectableList: SelectableList[T],
+      errorKey: String = "error.required",
+      args: Seq[Any] = Seq.empty
   ): FieldMapping[T] =
     of(selectableFormatter[T](selectableList, errorKey, args))
+
 }

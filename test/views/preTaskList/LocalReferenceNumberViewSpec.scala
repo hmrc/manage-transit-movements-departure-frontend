@@ -34,19 +34,25 @@ class LocalReferenceNumberViewSpec extends InputTextViewBehaviours[LocalReferenc
 
   override val prefix: String = "localReferenceNumber"
 
-  implicit override val arbitraryT: Arbitrary[LocalReferenceNumber] = arbitraryLocalReferenceNumber
+  override implicit val arbitraryT: Arbitrary[LocalReferenceNumber] = arbitraryLocalReferenceNumber
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithBackLink()
+  behave.like(pageWithBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithContent("p", "This is a unique reference number you create that is used to identify the declaration.")
+  behave.like(
+    pageWithContent("p", "This is a unique reference number you create that is used to identify the declaration.")
+  )
 
-  behave like pageWithHint("It can be up to 22 characters long and include letters, numbers, hyphens and underscores. For example, ABCD123456EF-789.")
+  behave.like(
+    pageWithHint(
+      "It can be up to 22 characters long and include letters, numbers, hyphens and underscores. For example, ABCD123456EF-789."
+    )
+  )
 
-  behave like pageWithInputText(Some(InputSize.Width20))
+  behave.like(pageWithInputText(Some(InputSize.Width20)))
 
-  behave like pageWithSubmitButton("Continue")
+  behave.like(pageWithSubmitButton("Continue"))
 }

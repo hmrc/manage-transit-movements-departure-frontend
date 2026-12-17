@@ -23,7 +23,11 @@ import org.scalacheck.Arbitrary.arbitrary
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import viewModels.taskList.TaskListViewModel.TaskListViewModelProvider
 
-class TaskListViewModelSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class TaskListViewModelSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   "apply" - {
     "when pre task list is completed" - {
@@ -62,15 +66,13 @@ class TaskListViewModelSpec extends SpecBase with AppWithDefaultMockFixtures wit
     }
 
     "when pre task list not completed" - {
-      "everything must be 'cannot start yet'" in {
-        forAll(arbitrary[TaskStatus](arbitraryIncompleteTaskStatus)) {
-          taskStatus =>
-            val tasks   = Map(PreTaskListTask.section -> taskStatus)
-            val answers = emptyUserAnswers.copy(tasks = tasks)
-            val result  = new TaskListViewModelProvider().apply(answers)
-            result.tasks.foreach(_.status mustEqual TaskStatus.CannotStartYet)
+      "everything must be 'cannot start yet'" in
+        forAll(arbitrary[TaskStatus](arbitraryIncompleteTaskStatus)) { taskStatus =>
+          val tasks   = Map(PreTaskListTask.section -> taskStatus)
+          val answers = emptyUserAnswers.copy(tasks = tasks)
+          val result  = new TaskListViewModelProvider().apply(answers)
+          result.tasks.foreach(_.status mustEqual TaskStatus.CannotStartYet)
         }
-      }
     }
 
     "when pre task list, trader details and route details completed" - {
@@ -265,4 +267,5 @@ class TaskListViewModelSpec extends SpecBase with AppWithDefaultMockFixtures wit
       result.showSubmissionButton mustEqual true
     }
   }
+
 }

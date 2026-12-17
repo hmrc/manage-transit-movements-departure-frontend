@@ -53,7 +53,7 @@ class OfficeOfDepartureControllerSpec extends SpecBase with AppWithDefaultMockFi
 
   private val mockCustomsOfficesService: CustomsOfficesService = mock[CustomsOfficesService]
   private val mockCountriesService: CountriesService           = mock[CountriesService]
-  private lazy val officeOfDepartureRoute: String              = routes.OfficeOfDepartureController.onPageLoad(lrn, mode).url
+  private lazy val officeOfDepartureRoute: String = routes.OfficeOfDepartureController.onPageLoad(lrn, mode).url
 
   override def beforeEach(): Unit = {
     reset(mockCustomsOfficesService); reset(mockCountriesService)
@@ -106,44 +106,43 @@ class OfficeOfDepartureControllerSpec extends SpecBase with AppWithDefaultMockFi
     }
 
     "must redirect to the next page when valid data is submitted" - {
-      "and office is in CL112 but not CL147 and not CL010" in {
-        forAll(arbitrary[Boolean], arbitrary[Boolean], arbitrary[Boolean]) {
-          (isInCL112, isInCL147, isInCL010) =>
-            beforeEach()
+      "and office is in CL112 but not CL147 and not CL010" in
+        forAll(arbitrary[Boolean], arbitrary[Boolean], arbitrary[Boolean]) { (isInCL112, isInCL147, isInCL010) =>
+          beforeEach()
 
-            setExistingUserAnswers(emptyUserAnswers)
-            when(mockSessionRepository.set(any())(any())).thenReturn(Future.successful(true))
-            when(mockCustomsOfficesService.getCustomsOfficesOfDeparture(any())).thenReturn(Future.successful(customsOffices))
-            when(mockCountriesService.isInCL112(any())(any())).thenReturn(Future.successful(isInCL112))
-            when(mockCountriesService.isInCL147(any())(any())).thenReturn(Future.successful(isInCL147))
-            when(mockCountriesService.isInCL010(any())(any())).thenReturn(Future.successful(isInCL010))
+          setExistingUserAnswers(emptyUserAnswers)
+          when(mockSessionRepository.set(any())(any())).thenReturn(Future.successful(true))
+          when(mockCustomsOfficesService.getCustomsOfficesOfDeparture(any()))
+            .thenReturn(Future.successful(customsOffices))
+          when(mockCountriesService.isInCL112(any())(any())).thenReturn(Future.successful(isInCL112))
+          when(mockCountriesService.isInCL147(any())(any())).thenReturn(Future.successful(isInCL147))
+          when(mockCountriesService.isInCL010(any())(any())).thenReturn(Future.successful(isInCL010))
 
-            val request = FakeRequest(POST, officeOfDepartureRoute)
-              .withFormUrlEncodedBody((field, "GB1"))
+          val request = FakeRequest(POST, officeOfDepartureRoute)
+            .withFormUrlEncodedBody((field, "GB1"))
 
-            val result: Future[Result] = route(app, request).value
+          val result: Future[Result] = route(app, request).value
 
-            status(result) mustEqual SEE_OTHER
-            redirectLocation(result).value mustEqual onwardRoute.url
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value mustEqual onwardRoute.url
 
-            val userAnswersCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
-            verify(mockSessionRepository).set(userAnswersCaptor.capture())(any())
-            userAnswersCaptor.getValue.data mustEqual Json.parse(s"""
-                |{
-                |  "preTaskList" : {
-                |    "officeOfDeparture" : {
-                |      "id" : "GB1",
-                |      "name" : "someName",
-                |      "countryId" : "GB",
-                |      "isInCL112" : $isInCL112,
-                |      "isInCL147" : $isInCL147,
-                |      "isInCL010" : $isInCL010
-                |    }
-                |  }
-                |}
-                |""".stripMargin)
+          val userAnswersCaptor: ArgumentCaptor[UserAnswers] = ArgumentCaptor.forClass(classOf[UserAnswers])
+          verify(mockSessionRepository).set(userAnswersCaptor.capture())(any())
+          userAnswersCaptor.getValue.data mustEqual Json.parse(s"""
+                                                                  |{
+                                                                  |  "preTaskList" : {
+                                                                  |    "officeOfDeparture" : {
+                                                                  |      "id" : "GB1",
+                                                                  |      "name" : "someName",
+                                                                  |      "countryId" : "GB",
+                                                                  |      "isInCL112" : $isInCL112,
+                                                                  |      "isInCL147" : $isInCL147,
+                                                                  |      "isInCL010" : $isInCL010
+                                                                  |    }
+                                                                  |  }
+                                                                  |}
+                                                                  |""".stripMargin)
         }
-      }
     }
 
     "must return a Bad Request and errors when invalid data is submitted" in {
@@ -188,4 +187,5 @@ class OfficeOfDepartureControllerSpec extends SpecBase with AppWithDefaultMockFi
       redirectLocation(result).value mustEqual controllers.routes.SessionExpiredController.onPageLoad(Some(lrn)).url
     }
   }
+
 }

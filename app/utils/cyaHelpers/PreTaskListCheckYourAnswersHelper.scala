@@ -23,7 +23,8 @@ import pages.preTaskList._
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.SummaryListRow
 
-class PreTaskListCheckYourAnswersHelper(userAnswers: UserAnswers, mode: Mode)(implicit messages: Messages) extends AnswersHelper(userAnswers, mode) {
+class PreTaskListCheckYourAnswersHelper(userAnswers: UserAnswers, mode: Mode)(implicit messages: Messages)
+    extends AnswersHelper(userAnswers, mode) {
 
   def localReferenceNumber: SummaryListRow = buildRow(
     prefix = "localReferenceNumber",
@@ -73,4 +74,5 @@ class PreTaskListCheckYourAnswersHelper(userAnswers: UserAnswers, mode: Mode)(im
     prefix = "securityDetailsType",
     id = None
   )
+
 }

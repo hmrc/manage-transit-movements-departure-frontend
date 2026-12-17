@@ -25,7 +25,7 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class SecurityTypesService @Inject() (
-  referenceDataConnector: ReferenceDataConnector
+    referenceDataConnector: ReferenceDataConnector
 )(implicit ec: ExecutionContext) {
 
   private def filter(values: Seq[SecurityType]): Seq[SecurityType] =
@@ -37,4 +37,5 @@ class SecurityTypesService @Inject() (
       .map(_.resolve())
       .map(_.toSeq)
       .map(filter)
+
 }

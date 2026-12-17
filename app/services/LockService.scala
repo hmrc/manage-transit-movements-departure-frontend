@@ -24,7 +24,7 @@ import javax.inject.Inject
 import scala.concurrent.Future
 
 class LockService @Inject() (
-  cacheConnector: CacheConnector
+    cacheConnector: CacheConnector
 ) {
 
   def checkLock(userAnswers: UserAnswers)(implicit hc: HeaderCarrier): Future[LockCheck] =

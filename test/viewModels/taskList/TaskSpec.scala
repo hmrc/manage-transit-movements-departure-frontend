@@ -24,61 +24,47 @@ import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 class TaskSpec extends SpecBase with ScalaCheckPropertyChecks with Generators {
 
   "apply" - {
-    "when trader details" in {
-      forAll(arbitrary[TaskStatus]) {
-        taskStatus =>
-          val result = Task.apply(".traderDetails", taskStatus)
-          result.get mustEqual TraderDetailsTask(taskStatus)
+    "when trader details" in
+      forAll(arbitrary[TaskStatus]) { taskStatus =>
+        val result = Task.apply(".traderDetails", taskStatus)
+        result.get mustEqual TraderDetailsTask(taskStatus)
       }
-    }
 
-    "when route details" in {
-      forAll(arbitrary[TaskStatus]) {
-        taskStatus =>
-          val result = Task.apply(".routeDetails", taskStatus)
-          result.get mustEqual RouteDetailsTask(taskStatus)
+    "when route details" in
+      forAll(arbitrary[TaskStatus]) { taskStatus =>
+        val result = Task.apply(".routeDetails", taskStatus)
+        result.get mustEqual RouteDetailsTask(taskStatus)
       }
-    }
 
-    "when transport details" in {
-      forAll(arbitrary[TaskStatus]) {
-        taskStatus =>
-          val result = Task.apply(".transportDetails", taskStatus)
-          result.get mustEqual TransportTask(taskStatus)
+    "when transport details" in
+      forAll(arbitrary[TaskStatus]) { taskStatus =>
+        val result = Task.apply(".transportDetails", taskStatus)
+        result.get mustEqual TransportTask(taskStatus)
       }
-    }
 
-    "when documents" in {
-      forAll(arbitrary[TaskStatus]) {
-        taskStatus =>
-          val result = Task.apply(".documents", taskStatus)
-          result.get mustEqual DocumentsTask(taskStatus)
+    "when documents" in
+      forAll(arbitrary[TaskStatus]) { taskStatus =>
+        val result = Task.apply(".documents", taskStatus)
+        result.get mustEqual DocumentsTask(taskStatus)
       }
-    }
 
-    "when items" in {
-      forAll(arbitrary[TaskStatus]) {
-        taskStatus =>
-          val result = Task.apply(".items", taskStatus)
-          result.get mustEqual ItemsTask(taskStatus)
+    "when items" in
+      forAll(arbitrary[TaskStatus]) { taskStatus =>
+        val result = Task.apply(".items", taskStatus)
+        result.get mustEqual ItemsTask(taskStatus)
       }
-    }
 
-    "when guarantee details" in {
-      forAll(arbitrary[TaskStatus]) {
-        taskStatus =>
-          val result = Task.apply(".guaranteeDetails", taskStatus)
-          result.get mustEqual GuaranteeDetailsTask(taskStatus)
+    "when guarantee details" in
+      forAll(arbitrary[TaskStatus]) { taskStatus =>
+        val result = Task.apply(".guaranteeDetails", taskStatus)
+        result.get mustEqual GuaranteeDetailsTask(taskStatus)
       }
-    }
 
-    "when something else" in {
-      forAll(arbitrary[TaskStatus]) {
-        taskStatus =>
-          val result = Task.apply(".foo", taskStatus)
-          result must not be defined
+    "when something else" in
+      forAll(arbitrary[TaskStatus]) { taskStatus =>
+        val result = Task.apply(".foo", taskStatus)
+        result must not be defined
       }
-    }
   }
 
 }

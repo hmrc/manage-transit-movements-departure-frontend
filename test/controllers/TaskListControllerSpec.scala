@@ -35,7 +35,11 @@ import views.html.TaskListView
 
 import scala.concurrent.Future
 
-class TaskListControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class TaskListControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private lazy val mockViewModelProvider: TaskListViewModelProvider = mock[TaskListViewModelProvider]
   private val mockCacheConnector: CacheConnector                    = mock[CacheConnector]
@@ -133,65 +137,67 @@ class TaskListControllerSpec extends SpecBase with AppWithDefaultMockFixtures wi
 
         status(result) mustEqual SEE_OTHER
 
-        redirectLocation(result).value mustEqual routes.DeclarationSubmittedController.departureDeclarationSubmitted(lrn).url
+        redirectLocation(result).value mustEqual routes.DeclarationSubmittedController
+          .departureDeclarationSubmitted(lrn)
+          .url
       }
 
-      "when amending" in {
-        forAll(Gen.oneOf(SubmissionState.Amendment, SubmissionState.GuaranteeAmendment)) {
-          submissionStatus =>
-            setExistingUserAnswers(emptyUserAnswers.copy(status = submissionStatus))
+      "when amending" in
+        forAll(Gen.oneOf(SubmissionState.Amendment, SubmissionState.GuaranteeAmendment)) { submissionStatus =>
+          setExistingUserAnswers(emptyUserAnswers.copy(status = submissionStatus))
 
-            when(mockCacheConnector.getMessages(any())(any())).thenReturn(Future.successful(DepartureMessages()))
+          when(mockCacheConnector.getMessages(any())(any())).thenReturn(Future.successful(DepartureMessages()))
 
-            when(mockCacheConnector.submitAmendment(any())(any())).thenReturn(response(OK))
+          when(mockCacheConnector.submitAmendment(any())(any())).thenReturn(response(OK))
 
-            val request = FakeRequest(POST, routes.TaskListController.onSubmit(lrn).url)
+          val request = FakeRequest(POST, routes.TaskListController.onSubmit(lrn).url)
 
-            val result = route(app, request).value
+          val result = route(app, request).value
 
-            status(result) mustEqual SEE_OTHER
+          status(result) mustEqual SEE_OTHER
 
-            redirectLocation(result).value mustEqual controllers.routes.DeclarationSubmittedController.departureAmendmentSubmitted(lrn).url
+          redirectLocation(result).value mustEqual controllers.routes.DeclarationSubmittedController
+            .departureAmendmentSubmitted(lrn)
+            .url
         }
-      }
     }
 
     "must redirect to technical difficulties for an error" - {
-      "when not previously submitted" in {
-        forAll(Gen.oneOf(BAD_REQUEST, INTERNAL_SERVER_ERROR)) {
-          errorCode =>
-            when(mockCacheConnector.submit(any())(any())).thenReturn(response(errorCode))
+      "when not previously submitted" in
+        forAll(Gen.oneOf(BAD_REQUEST, INTERNAL_SERVER_ERROR)) { errorCode =>
+          when(mockCacheConnector.submit(any())(any())).thenReturn(response(errorCode))
 
-            setExistingUserAnswers(emptyUserAnswers)
+          setExistingUserAnswers(emptyUserAnswers)
 
-            val request = FakeRequest(POST, routes.TaskListController.onSubmit(lrn).url)
+          val request = FakeRequest(POST, routes.TaskListController.onSubmit(lrn).url)
 
-            val result = route(app, request).value
+          val result = route(app, request).value
 
-            status(result) mustEqual SEE_OTHER
+          status(result) mustEqual SEE_OTHER
 
-            redirectLocation(result).value mustEqual routes.ErrorController.technicalDifficulties().url
+          redirectLocation(result).value mustEqual routes.ErrorController.technicalDifficulties().url
         }
-      }
 
-      "when amending" in {
-        forAll(Gen.oneOf(SubmissionState.Amendment, SubmissionState.GuaranteeAmendment), Gen.choose(400: Int, 599: Int)) {
-          (submissionStatus, errorCode) =>
-            setExistingUserAnswers(emptyUserAnswers.copy(status = submissionStatus))
+      "when amending" in
+        forAll(
+          Gen.oneOf(SubmissionState.Amendment, SubmissionState.GuaranteeAmendment),
+          Gen.choose(400: Int, 599: Int)
+        ) { (submissionStatus, errorCode) =>
+          setExistingUserAnswers(emptyUserAnswers.copy(status = submissionStatus))
 
-            when(mockCacheConnector.getMessages(any())(any())).thenReturn(Future.successful(DepartureMessages()))
+          when(mockCacheConnector.getMessages(any())(any())).thenReturn(Future.successful(DepartureMessages()))
 
-            when(mockCacheConnector.submitAmendment(any())(any())).thenReturn(response(errorCode))
+          when(mockCacheConnector.submitAmendment(any())(any())).thenReturn(response(errorCode))
 
-            val request = FakeRequest(POST, routes.TaskListController.onSubmit(lrn).url)
+          val request = FakeRequest(POST, routes.TaskListController.onSubmit(lrn).url)
 
-            val result = route(app, request).value
+          val result = route(app, request).value
 
-            status(result) mustEqual SEE_OTHER
+          status(result) mustEqual SEE_OTHER
 
-            redirectLocation(result).value mustEqual routes.ErrorController.technicalDifficulties().url
+          redirectLocation(result).value mustEqual routes.ErrorController.technicalDifficulties().url
         }
-      }
     }
   }
+
 }

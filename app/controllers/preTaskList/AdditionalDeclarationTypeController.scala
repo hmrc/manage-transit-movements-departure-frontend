@@ -36,16 +36,16 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class AdditionalDeclarationTypeController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  val frontendAppConfig: FrontendAppConfig,
-  navigatorProvider: PreTaskListNavigatorProvider,
-  actions: Actions,
-  checkIfPreTaskListAlreadyCompleted: PreTaskListCompletedAction,
-  formProvider: EnumerableFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: AdditionalDeclarationTypeView,
-  service: AdditionalDeclarationTypesService
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    val frontendAppConfig: FrontendAppConfig,
+    navigatorProvider: PreTaskListNavigatorProvider,
+    actions: Actions,
+    checkIfPreTaskListAlreadyCompleted: PreTaskListCompletedAction,
+    formProvider: EnumerableFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: AdditionalDeclarationTypeView,
+    service: AdditionalDeclarationTypesService
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -56,45 +56,46 @@ class AdditionalDeclarationTypeController @Inject() (
   def onPageLoad(lrn: LocalReferenceNumber, mode: Mode): Action[AnyContent] = actions
     .requireData(lrn)
     .andThen(checkIfPreTaskListAlreadyCompleted)
-    .async {
-      implicit request =>
-        if (frontendAppConfig.isPreLodgeEnabled) {
-          service.getAdditionalDeclarationTypes().map {
-            additionalDeclarationTypes =>
-              val preparedForm = request.userAnswers.get(AdditionalDeclarationTypePage) match {
-                case None        => form(additionalDeclarationTypes)
-                case Some(value) => form(additionalDeclarationTypes).fill(value)
-              }
-
-              Ok(view(preparedForm, lrn, additionalDeclarationTypes, mode))
+    .async { implicit request =>
+      if (frontendAppConfig.isPreLodgeEnabled) {
+        service.getAdditionalDeclarationTypes().map { additionalDeclarationTypes =>
+          val preparedForm = request.userAnswers.get(AdditionalDeclarationTypePage) match {
+            case None        => form(additionalDeclarationTypes)
+            case Some(value) => form(additionalDeclarationTypes).fill(value)
           }
-        } else {
-          Future.successful(Redirect(controllers.preTaskList.routes.StandardDeclarationController.onPageLoad(lrn)))
+
+          Ok(view(preparedForm, lrn, additionalDeclarationTypes, mode))
         }
+      } else {
+        Future.successful(Redirect(controllers.preTaskList.routes.StandardDeclarationController.onPageLoad(lrn)))
+      }
     }
 
   def onSubmit(lrn: LocalReferenceNumber, mode: Mode): Action[AnyContent] = actions
     .requireData(lrn)
     .andThen(checkIfPreTaskListAlreadyCompleted)
-    .async {
-      implicit request =>
-        if (frontendAppConfig.isPreLodgeEnabled) {
+    .async { implicit request =>
+      if (frontendAppConfig.isPreLodgeEnabled) {
 
-          service.getAdditionalDeclarationTypes().flatMap {
-            additionalDeclarationTypes =>
-              form(additionalDeclarationTypes)
-                .bindFromRequest()
-                .fold(
-                  formWithErrors => Future.successful(BadRequest(view(formWithErrors, lrn, additionalDeclarationTypes, mode))),
-                  value => {
-                    val navigator: UserAnswersNavigator = navigatorProvider(mode)
-                    AdditionalDeclarationTypePage.writeToUserAnswers(value).writeToSession(sessionRepository).navigateWith(navigator)
-                  }
-                )
-          }
-
-        } else {
-          Future.successful(Redirect(controllers.preTaskList.routes.StandardDeclarationController.onPageLoad(lrn)))
+        service.getAdditionalDeclarationTypes().flatMap { additionalDeclarationTypes =>
+          form(additionalDeclarationTypes)
+            .bindFromRequest()
+            .fold(
+              formWithErrors =>
+                Future.successful(BadRequest(view(formWithErrors, lrn, additionalDeclarationTypes, mode))),
+              value => {
+                val navigator: UserAnswersNavigator = navigatorProvider(mode)
+                AdditionalDeclarationTypePage
+                  .writeToUserAnswers(value)
+                  .writeToSession(sessionRepository)
+                  .navigateWith(navigator)
+              }
+            )
         }
+
+      } else {
+        Future.successful(Redirect(controllers.preTaskList.routes.StandardDeclarationController.onPageLoad(lrn)))
+      }
     }
+
 }

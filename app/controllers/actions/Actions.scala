@@ -23,18 +23,19 @@ import play.api.mvc.{ActionBuilder, AnyContent}
 import javax.inject.Inject
 
 class Actions @Inject() (
-  identifierAction: IdentifierAction,
-  dataRetrievalActionProvider: DataRetrievalActionProvider,
-  dataRequiredAction: DataRequiredActionProvider,
-  lockAction: LockActionProvider
+    identifierAction: IdentifierAction,
+    dataRetrievalActionProvider: DataRetrievalActionProvider,
+    dataRequiredAction: DataRequiredActionProvider,
+    lockAction: LockActionProvider
 ) {
 
   def getData(lrn: LocalReferenceNumber): ActionBuilder[OptionalDataRequest, AnyContent] =
-    identifierAction andThen dataRetrievalActionProvider(lrn)
+    identifierAction.andThen(dataRetrievalActionProvider(lrn))
 
   def requireData(lrn: LocalReferenceNumber): ActionBuilder[DataRequest, AnyContent] =
-    getData(lrn) andThen dataRequiredAction(lrn, ignoreSubmissionStatus = false) andThen lockAction()
+    getData(lrn).andThen(dataRequiredAction(lrn, ignoreSubmissionStatus = false)).andThen(lockAction())
 
   def requireDataIgnoreLock(lrn: LocalReferenceNumber): ActionBuilder[DataRequest, AnyContent] =
-    getData(lrn) andThen dataRequiredAction(lrn, ignoreSubmissionStatus = true)
+    getData(lrn).andThen(dataRequiredAction(lrn, ignoreSubmissionStatus = true))
+
 }

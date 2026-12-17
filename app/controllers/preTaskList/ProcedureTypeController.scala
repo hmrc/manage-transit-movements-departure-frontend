@@ -32,14 +32,14 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class ProcedureTypeController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  navigatorProvider: PreTaskListNavigatorProvider,
-  actions: Actions,
-  checkIfPreTaskListAlreadyCompleted: PreTaskListCompletedAction,
-  formProvider: EnumerableFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: ProcedureTypeView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    navigatorProvider: PreTaskListNavigatorProvider,
+    actions: Actions,
+    checkIfPreTaskListAlreadyCompleted: PreTaskListCompletedAction,
+    formProvider: EnumerableFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: ProcedureTypeView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
@@ -48,29 +48,28 @@ class ProcedureTypeController @Inject() (
 
   def onPageLoad(lrn: LocalReferenceNumber, mode: Mode): Action[AnyContent] = actions
     .requireData(lrn)
-    .andThen(checkIfPreTaskListAlreadyCompleted) {
-      implicit request =>
-        val preparedForm = request.userAnswers.get(ProcedureTypePage) match {
-          case None        => form
-          case Some(value) => form.fill(value)
-        }
+    .andThen(checkIfPreTaskListAlreadyCompleted) { implicit request =>
+      val preparedForm = request.userAnswers.get(ProcedureTypePage) match {
+        case None        => form
+        case Some(value) => form.fill(value)
+      }
 
-        Ok(view(preparedForm, ProcedureType.values, lrn, mode))
+      Ok(view(preparedForm, ProcedureType.values, lrn, mode))
     }
 
   def onSubmit(lrn: LocalReferenceNumber, mode: Mode): Action[AnyContent] = actions
     .requireData(lrn)
     .andThen(checkIfPreTaskListAlreadyCompleted)
-    .async {
-      implicit request =>
-        form
-          .bindFromRequest()
-          .fold(
-            formWithErrors => Future.successful(BadRequest(view(formWithErrors, ProcedureType.values, lrn, mode))),
-            value => {
-              val navigator: UserAnswersNavigator = navigatorProvider(mode)
-              ProcedureTypePage.writeToUserAnswers(value).writeToSession(sessionRepository).navigateWith(navigator)
-            }
-          )
+    .async { implicit request =>
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, ProcedureType.values, lrn, mode))),
+          value => {
+            val navigator: UserAnswersNavigator = navigatorProvider(mode)
+            ProcedureTypePage.writeToUserAnswers(value).writeToSession(sessionRepository).navigateWith(navigator)
+          }
+        )
     }
+
 }

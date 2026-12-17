@@ -30,30 +30,24 @@ class ProcedureTypeSpec extends SpecBase with ScalaCheckPropertyChecks {
 
       val gen = Gen.oneOf(ProcedureType.values)
 
-      forAll(gen) {
-        procedureType =>
-          JsString(procedureType.toString).validate[ProcedureType].asOpt.value mustEqual procedureType
+      forAll(gen) { procedureType =>
+        JsString(procedureType.toString).validate[ProcedureType].asOpt.value mustEqual procedureType
       }
     }
 
     "must fail to deserialise invalid values" in {
 
-      val gen = arbitrary[String] retryUntil (!ProcedureType.values.map(_.toString).contains(_))
+      val gen = arbitrary[String].retryUntil(!ProcedureType.values.map(_.toString).contains(_))
 
-      forAll(gen) {
-        invalidValue =>
-          JsString(invalidValue).validate[ProcedureType] mustEqual JsError("error.invalid")
-      }
+      forAll(gen)(invalidValue => JsString(invalidValue).validate[ProcedureType] mustEqual JsError("error.invalid"))
     }
 
     "must serialise" in {
 
       val gen = Gen.oneOf(ProcedureType.values)
 
-      forAll(gen) {
-        procedureType =>
-          Json.toJson(procedureType) mustEqual JsString(procedureType.toString)
-      }
+      forAll(gen)(procedureType => Json.toJson(procedureType) mustEqual JsString(procedureType.toString))
     }
   }
+
 }

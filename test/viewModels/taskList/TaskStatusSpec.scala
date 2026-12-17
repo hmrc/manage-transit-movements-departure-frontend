@@ -166,4 +166,5 @@ class TaskStatusSpec extends SpecBase with ScalaCheckPropertyChecks with Generat
       result mustBe a[JsError]
     }
   }
+
 }

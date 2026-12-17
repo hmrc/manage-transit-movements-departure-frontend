@@ -37,10 +37,10 @@ import scala.concurrent.Future
 class DataRequiredActionSpec extends SpecBase with ScalaCheckPropertyChecks {
 
   private class Harness(
-    cacheConnector: CacheConnector
+      cacheConnector: CacheConnector
   )(
-    lrn: LocalReferenceNumber,
-    ignoreSubmissionState: Boolean
+      lrn: LocalReferenceNumber,
+      ignoreSubmissionState: Boolean
   ) extends DataRequiredAction(cacheConnector)(lrn, ignoreSubmissionState) {
     def callRefine[A](request: OptionalDataRequest[A]): Future[Either[Result, DataRequest[A]]] = refine(request)
   }
@@ -94,7 +94,8 @@ class DataRequiredActionSpec extends SpecBase with ScalaCheckPropertyChecks {
 
             val harness = new Harness(mockCacheConnector)(lrn, ignoreSubmissionState)
 
-            val result = harness.callRefine(OptionalDataRequest(fakeRequest, eoriNumber, Answers(userAnswers))).map(_.left.value)
+            val result =
+              harness.callRefine(OptionalDataRequest(fakeRequest, eoriNumber, Answers(userAnswers))).map(_.left.value)
 
             status(result) mustEqual 303
             redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad(Some(lrn)).url
@@ -102,25 +103,22 @@ class DataRequiredActionSpec extends SpecBase with ScalaCheckPropertyChecks {
         }
 
         "and answers have not previously been submitted" - {
-          "must return Right with DataRequest" in {
-            forAll(Gen.oneOf(SubmissionState.NotSubmitted, SubmissionState.Amendment)) {
-              submissionStatus =>
-                when(mockCacheConnector.getMessages(any())(any()))
-                  .thenReturn(Future.successful(DepartureMessages()))
+          "must return Right with DataRequest" in
+            forAll(Gen.oneOf(SubmissionState.NotSubmitted, SubmissionState.Amendment)) { submissionStatus =>
+              when(mockCacheConnector.getMessages(any())(any()))
+                .thenReturn(Future.successful(DepartureMessages()))
 
-                val userAnswers = UserAnswers(lrn = lrn, eoriNumber = eoriNumber, status = submissionStatus)
+              val userAnswers = UserAnswers(lrn = lrn, eoriNumber = eoriNumber, status = submissionStatus)
 
-                val harness = new Harness(mockCacheConnector)(lrn, ignoreSubmissionState)
+              val harness = new Harness(mockCacheConnector)(lrn, ignoreSubmissionState)
 
-                val result = harness.callRefine(OptionalDataRequest(fakeRequest, eoriNumber, Answers(userAnswers)))
+              val result = harness.callRefine(OptionalDataRequest(fakeRequest, eoriNumber, Answers(userAnswers)))
 
-                whenReady[Either[Result, DataRequest[?]], Assertion](result) {
-                  result =>
-                    result.value.userAnswers mustEqual userAnswers
-                    result.value.eoriNumber mustEqual eoriNumber
-                }
+              whenReady[Either[Result, DataRequest[?]], Assertion](result) { result =>
+                result.value.userAnswers mustEqual userAnswers
+                result.value.eoriNumber mustEqual eoriNumber
+              }
             }
-          }
         }
       }
     }
@@ -147,64 +145,65 @@ class DataRequiredActionSpec extends SpecBase with ScalaCheckPropertyChecks {
       "when there are UserAnswers" - {
 
         "and amending" - {
-          val submissionStatusGen = Gen.oneOf(SubmissionState.RejectedPendingChanges, SubmissionState.Amendment, SubmissionState.GuaranteeAmendment)
+          val submissionStatusGen = Gen.oneOf(
+            SubmissionState.RejectedPendingChanges,
+            SubmissionState.Amendment,
+            SubmissionState.GuaranteeAmendment
+          )
 
           "and messages includes IE029" - {
-            "must return Left and redirect to session expired" in {
-              forAll(submissionStatusGen) {
-                submissionStatus =>
-                  val departureMessages = DepartureMessages(
-                    Seq(
-                      DepartureMessage("IE015"),
-                      DepartureMessage("IE928"),
-                      DepartureMessage("IE028"),
-                      DepartureMessage("IE029")
-                    )
+            "must return Left and redirect to session expired" in
+              forAll(submissionStatusGen) { submissionStatus =>
+                val departureMessages = DepartureMessages(
+                  Seq(
+                    DepartureMessage("IE015"),
+                    DepartureMessage("IE928"),
+                    DepartureMessage("IE028"),
+                    DepartureMessage("IE029")
                   )
+                )
 
-                  when(mockCacheConnector.getMessages(any())(any()))
-                    .thenReturn(Future.successful(departureMessages))
+                when(mockCacheConnector.getMessages(any())(any()))
+                  .thenReturn(Future.successful(departureMessages))
 
-                  val userAnswers = UserAnswers(lrn, eoriNumber, status = submissionStatus)
+                val userAnswers = UserAnswers(lrn, eoriNumber, status = submissionStatus)
 
-                  val harness = new Harness(mockCacheConnector)(lrn, ignoreSubmissionState)
+                val harness = new Harness(mockCacheConnector)(lrn, ignoreSubmissionState)
 
-                  val result = harness.callRefine(OptionalDataRequest(fakeRequest, eoriNumber, Answers(userAnswers))).map(_.left.value)
+                val result = harness
+                  .callRefine(OptionalDataRequest(fakeRequest, eoriNumber, Answers(userAnswers)))
+                  .map(_.left.value)
 
-                  status(result) mustEqual 303
-                  redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad(Some(lrn)).url
+                status(result) mustEqual 303
+                redirectLocation(result).value mustEqual routes.SessionExpiredController.onPageLoad(Some(lrn)).url
               }
-            }
           }
 
           "and messages doesn't include IE029" - {
-            "must return Right with DataRequest" in {
-              forAll(submissionStatusGen) {
-                submissionStatus =>
-                  val departureMessages = DepartureMessages(
-                    Seq(
-                      DepartureMessage("IE015"),
-                      DepartureMessage("IE928"),
-                      DepartureMessage("IE028")
-                    )
+            "must return Right with DataRequest" in
+              forAll(submissionStatusGen) { submissionStatus =>
+                val departureMessages = DepartureMessages(
+                  Seq(
+                    DepartureMessage("IE015"),
+                    DepartureMessage("IE928"),
+                    DepartureMessage("IE028")
                   )
+                )
 
-                  when(mockCacheConnector.getMessages(any())(any()))
-                    .thenReturn(Future.successful(departureMessages))
+                when(mockCacheConnector.getMessages(any())(any()))
+                  .thenReturn(Future.successful(departureMessages))
 
-                  val userAnswers = UserAnswers(lrn, eoriNumber, status = submissionStatus)
+                val userAnswers = UserAnswers(lrn, eoriNumber, status = submissionStatus)
 
-                  val harness = new Harness(mockCacheConnector)(lrn, ignoreSubmissionState)
+                val harness = new Harness(mockCacheConnector)(lrn, ignoreSubmissionState)
 
-                  val result = harness.callRefine(OptionalDataRequest(fakeRequest, eoriNumber, Answers(userAnswers)))
+                val result = harness.callRefine(OptionalDataRequest(fakeRequest, eoriNumber, Answers(userAnswers)))
 
-                  whenReady[Either[Result, DataRequest[?]], Assertion](result) {
-                    result =>
-                      result.value.userAnswers mustEqual userAnswers
-                      result.value.eoriNumber mustEqual eoriNumber
-                  }
+                whenReady[Either[Result, DataRequest[?]], Assertion](result) { result =>
+                  result.value.userAnswers mustEqual userAnswers
+                  result.value.eoriNumber mustEqual eoriNumber
+                }
               }
-            }
           }
         }
 
@@ -221,10 +220,9 @@ class DataRequiredActionSpec extends SpecBase with ScalaCheckPropertyChecks {
 
             val result = harness.callRefine(OptionalDataRequest(fakeRequest, eoriNumber, Answers(userAnswers)))
 
-            whenReady[Either[Result, DataRequest[?]], Assertion](result) {
-              result =>
-                result.value.userAnswers mustEqual userAnswers
-                result.value.eoriNumber mustEqual eoriNumber
+            whenReady[Either[Result, DataRequest[?]], Assertion](result) { result =>
+              result.value.userAnswers mustEqual userAnswers
+              result.value.eoriNumber mustEqual eoriNumber
             }
           }
         }
@@ -239,14 +237,14 @@ class DataRequiredActionSpec extends SpecBase with ScalaCheckPropertyChecks {
 
             val result = harness.callRefine(OptionalDataRequest(fakeRequest, eoriNumber, Answers(userAnswers)))
 
-            whenReady[Either[Result, DataRequest[?]], Assertion](result) {
-              result =>
-                result.value.userAnswers mustEqual userAnswers
-                result.value.eoriNumber mustEqual eoriNumber
+            whenReady[Either[Result, DataRequest[?]], Assertion](result) { result =>
+              result.value.userAnswers mustEqual userAnswers
+              result.value.eoriNumber mustEqual eoriNumber
             }
           }
         }
       }
     }
   }
+
 }

@@ -18,7 +18,7 @@ package controllers.testOnly
 
 import connectors.testOnly.TestOnlyCacheConnector
 import play.api.libs.Files.logger
-import play.api.libs.json.{__, JsValue}
+import play.api.libs.json.{JsValue, __}
 import play.api.mvc.{Action, DefaultActionBuilder, MessagesControllerComponents}
 import uk.gov.hmrc.http.{Authorization, HeaderCarrier, SessionId}
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
@@ -28,37 +28,36 @@ import scala.concurrent.{ExecutionContext, Future}
 import scala.util.control.NonFatal
 
 class TestOnlyController @Inject() (
-  cc: MessagesControllerComponents,
-  action: DefaultActionBuilder,
-  connector: TestOnlyCacheConnector
+    cc: MessagesControllerComponents,
+    action: DefaultActionBuilder,
+    connector: TestOnlyCacheConnector
 )(implicit val ec: ExecutionContext)
     extends FrontendController(cc) {
 
-  def setUserAnswers(sessionId: String): Action[JsValue] = action.async(parse.json) {
-    implicit request =>
-      implicit val headerCarrier: HeaderCarrier = hc
-        .copy(authorization = request.headers.get("Authorization").map(Authorization.apply))
-        .copy(sessionId = Some(SessionId(sessionId)))
+  def setUserAnswers(sessionId: String): Action[JsValue] = action.async(parse.json) { implicit request =>
+    implicit val headerCarrier: HeaderCarrier = hc
+      .copy(authorization = request.headers.get("Authorization").map(Authorization.apply))
+      .copy(sessionId = Some(SessionId(sessionId)))
 
-      val json = request.body
+    val json = request.body
 
-      json.asOpt((__ \ "lrn").read[String]) match {
-        case Some(lrn) =>
-          (
-            for {
-              put <- connector.put(lrn)
-              if put
-              post <- connector.post(lrn, json)
-              if post
-            } yield Ok
-          ).recover {
-            case NonFatal(e) =>
-              logger.warn(s"Internal Server error with message: ${e.getMessage}")
-              InternalServerError
+    json.asOpt((__ \ "lrn").read[String]) match {
+      case Some(lrn) =>
+        (
+          for {
+            put <- connector.put(lrn)
+            if put
+            post <- connector.post(lrn, json)
+            if post
+          } yield Ok
+        ).recover { case NonFatal(e) =>
+          logger.warn(s"Internal Server error with message: ${e.getMessage}")
+          InternalServerError
 
-          }
-        case None =>
-          Future.successful(BadRequest("LRN missing from JSON"))
-      }
+        }
+      case None =>
+        Future.successful(BadRequest("LRN missing from JSON"))
+    }
   }
+
 }

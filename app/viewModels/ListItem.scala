@@ -17,7 +17,7 @@
 package viewModels
 
 case class ListItem(
-  name: String,
-  changeUrl: String,
-  removeUrl: Option[String]
+    name: String,
+    changeUrl: String,
+    removeUrl: Option[String]
 )

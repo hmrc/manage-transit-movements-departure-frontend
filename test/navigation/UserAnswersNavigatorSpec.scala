@@ -54,6 +54,7 @@ class UserAnswersNavigatorSpec extends SpecBase {
 
     override def routeIfCompleted(userAnswers: UserAnswers, mode: Mode, stage: Stage): Option[Call] =
       Some(Call(GET, "/cya"))
+
   }
 
   "UserAnswersNavigator" - {
@@ -223,4 +224,5 @@ class UserAnswersNavigatorSpec extends SpecBase {
       }
     }
   }
+
 }

@@ -31,7 +31,11 @@ import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
-class DeclarationTypesServiceSpec extends SpecBase with BeforeAndAfterEach with ScalaCheckPropertyChecks with Generators {
+class DeclarationTypesServiceSpec
+    extends SpecBase
+    with BeforeAndAfterEach
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val mockRefDataConnector: ReferenceDataConnector = mock[ReferenceDataConnector]
 
@@ -62,21 +66,19 @@ class DeclarationTypesServiceSpec extends SpecBase with BeforeAndAfterEach with 
 
     "getDeclarationTypes" - {
       "must return a list of sorted declaration types" - {
-        "when XI office and departure and normal procedure type" in {
-          forAll(arbitrary[CustomsOffice](arbitraryXiCustomsOffice)) {
-            officeOfDeparture =>
-              beforeEach()
-              when(mockRefDataConnector.getDeclarationTypes()(any(), any()))
-                .thenReturn(Future.successful(Right(declarationTypes)))
+        "when XI office and departure and normal procedure type" in
+          forAll(arbitrary[CustomsOffice](arbitraryXiCustomsOffice)) { officeOfDeparture =>
+            beforeEach()
+            when(mockRefDataConnector.getDeclarationTypes()(any(), any()))
+              .thenReturn(Future.successful(Right(declarationTypes)))
 
-              service.getDeclarationTypes(officeOfDeparture, ProcedureType.Normal).futureValue mustEqual
-                Seq(declarationType6, declarationType5, declarationType4, declarationType3, declarationType1)
+            service.getDeclarationTypes(officeOfDeparture, ProcedureType.Normal).futureValue mustEqual
+              Seq(declarationType6, declarationType5, declarationType4, declarationType3, declarationType1)
 
-              verify(mockRefDataConnector).getDeclarationTypes()(any(), any())
+            verify(mockRefDataConnector).getDeclarationTypes()(any(), any())
           }
-        }
 
-        "when GB office of departure" in {
+        "when GB office of departure" in
           forAll(arbitrary[CustomsOffice](arbitraryGbCustomsOffice), arbitrary[ProcedureType]) {
             (officeOfDeparture, procedureType) =>
               beforeEach()
@@ -88,22 +90,20 @@ class DeclarationTypesServiceSpec extends SpecBase with BeforeAndAfterEach with 
 
               verify(mockRefDataConnector).getDeclarationTypes()(any(), any())
           }
-        }
 
-        "when XI office of departure simplified procedure type" in {
-          forAll(arbitrary[CustomsOffice](arbitraryXiCustomsOffice)) {
-            officeOfDeparture =>
-              beforeEach()
-              when(mockRefDataConnector.getDeclarationTypes()(any(), any()))
-                .thenReturn(Future.successful(Right(declarationTypes)))
+        "when XI office of departure simplified procedure type" in
+          forAll(arbitrary[CustomsOffice](arbitraryXiCustomsOffice)) { officeOfDeparture =>
+            beforeEach()
+            when(mockRefDataConnector.getDeclarationTypes()(any(), any()))
+              .thenReturn(Future.successful(Right(declarationTypes)))
 
-              service.getDeclarationTypes(officeOfDeparture, ProcedureType.Simplified).futureValue mustEqual
-                Seq(declarationType6, declarationType5, declarationType4, declarationType3)
+            service.getDeclarationTypes(officeOfDeparture, ProcedureType.Simplified).futureValue mustEqual
+              Seq(declarationType6, declarationType5, declarationType4, declarationType3)
 
-              verify(mockRefDataConnector).getDeclarationTypes()(any(), any())
+            verify(mockRefDataConnector).getDeclarationTypes()(any(), any())
           }
-        }
       }
     }
   }
+
 }

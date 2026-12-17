@@ -33,15 +33,15 @@ import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 class LocalReferenceNumberController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  sessionService: SessionService,
-  duplicateService: DuplicateService,
-  navigatorProvider: PreTaskListNavigatorProvider,
-  identify: IdentifierAction,
-  formProvider: LocalReferenceNumberFormProvider,
-  val controllerComponents: MessagesControllerComponents,
-  view: LocalReferenceNumberView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    sessionService: SessionService,
+    duplicateService: DuplicateService,
+    navigatorProvider: PreTaskListNavigatorProvider,
+    identify: IdentifierAction,
+    formProvider: LocalReferenceNumberFormProvider,
+    val controllerComponents: MessagesControllerComponents,
+    view: LocalReferenceNumberView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport
@@ -51,52 +51,47 @@ class LocalReferenceNumberController @Inject() (
 
   private val form: Form[LocalReferenceNumber] = formProvider(prefix)
 
-  def onPageLoad(): Action[AnyContent] = identify {
-    implicit request =>
-      sessionService.get.flatMap(LocalReferenceNumber(_)) match {
-        case Some(lrn) => Ok(view(form.fill(lrn)))
-        case None      => Ok(view(form))
-      }
+  def onPageLoad(): Action[AnyContent] = identify { implicit request =>
+    sessionService.get.flatMap(LocalReferenceNumber(_)) match {
+      case Some(lrn) => Ok(view(form.fill(lrn)))
+      case None      => Ok(view(form))
+    }
   }
 
-  def onPageReload(lrn: LocalReferenceNumber): Action[AnyContent] = identify {
-    implicit request =>
-      Ok(view(form.fill(lrn)))
-  }
+  def onPageReload(lrn: LocalReferenceNumber): Action[AnyContent] =
+    identify(implicit request => Ok(view(form.fill(lrn))))
 
-  def onSubmit(): Action[AnyContent] = identify.async {
-    implicit request =>
-      form
-        .bindFromRequest()
-        .fold(
-          formWithErrors => Future.successful(BadRequest(view(formWithErrors))),
-          lrn =>
-            duplicateService
-              .doesDraftOrSubmissionExistForLrn(lrn)
-              .flatMap {
-                case true =>
-                  sessionRepository.get(lrn).map {
-                    case UserAnswersResponse.Answers(userAnswers) if userAnswers.status == SubmissionState.NotSubmitted =>
-                      Redirect(navigatorProvider(CheckMode).nextPage(userAnswers, None))
-                    case _ =>
-                      val formWithErrors = form.withError(FormError("value", s"$prefix.error.alreadyExists"))
-                      BadRequest(view(formWithErrors))
+  def onSubmit(): Action[AnyContent] = identify.async { implicit request =>
+    form
+      .bindFromRequest()
+      .fold(
+        formWithErrors => Future.successful(BadRequest(view(formWithErrors))),
+        lrn =>
+          duplicateService
+            .doesDraftOrSubmissionExistForLrn(lrn)
+            .flatMap {
+              case true =>
+                sessionRepository.get(lrn).map {
+                  case UserAnswersResponse.Answers(userAnswers) if userAnswers.status == SubmissionState.NotSubmitted =>
+                    Redirect(navigatorProvider(CheckMode).nextPage(userAnswers, None))
+                  case _ =>
+                    val formWithErrors = form.withError(FormError("value", s"$prefix.error.alreadyExists"))
+                    BadRequest(view(formWithErrors))
+                }
+              case false =>
+                sessionRepository
+                  .put(lrn)
+                  .flatMap(_ => sessionRepository.get(lrn))
+                  .map {
+                    case UserAnswersResponse.Answers(userAnswers) =>
+                      Redirect(navigatorProvider(NormalMode).nextPage(userAnswers, None))
+                    case UserAnswersResponse.BadRequest =>
+                      Redirect(controllers.routes.DraftNoLongerAvailableController.onPageLoad())
+                    case _ => Redirect(controllers.routes.ErrorController.technicalDifficulties())
                   }
-                case false =>
-                  sessionRepository
-                    .put(lrn)
-                    .flatMap {
-                      _ => sessionRepository.get(lrn)
-                    }
-                    .map {
-                      case UserAnswersResponse.Answers(userAnswers) => Redirect(navigatorProvider(NormalMode).nextPage(userAnswers, None))
-                      case UserAnswersResponse.BadRequest           => Redirect(controllers.routes.DraftNoLongerAvailableController.onPageLoad())
-                      case _                                        => Redirect(controllers.routes.ErrorController.technicalDifficulties())
-                    }
-              }
-              .map {
-                result => sessionService.set(result, lrn)
-              }
-        )
+            }
+            .map(result => sessionService.set(result, lrn))
+      )
   }
+
 }

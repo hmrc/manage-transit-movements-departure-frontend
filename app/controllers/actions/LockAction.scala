@@ -33,9 +33,12 @@ class LockActionProvider @Inject() (lockService: LockService)(implicit ec: Execu
 
   def apply(): ActionFilter[DataRequest] =
     new LockAction(lockService)
+
 }
 
-class LockAction(lockService: LockService)(implicit val executionContext: ExecutionContext) extends ActionFilter[DataRequest] with Logging {
+class LockAction(lockService: LockService)(implicit val executionContext: ExecutionContext)
+    extends ActionFilter[DataRequest]
+    with Logging {
 
   override protected def filter[A](request: DataRequest[A]): Future[Option[Result]] = {
     implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
@@ -45,4 +48,5 @@ class LockAction(lockService: LockService)(implicit val executionContext: Execut
       case LockCheckFailure => Some(Redirect(routes.ErrorController.technicalDifficulties()))
     }
   }
+
 }

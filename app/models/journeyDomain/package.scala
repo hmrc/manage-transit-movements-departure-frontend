@@ -33,9 +33,7 @@ package object journeyDomain {
     def apply[A](fn: UserAnswers => EitherType[ReaderSuccess[A]]): UserAnswersReader[A] =
       ReaderT[EitherType, UserAnswers, ReaderSuccess[A]](fn)
 
-    def success[A](a: A): Read[A] = success {
-      (_: UserAnswers) => a
-    }
+    def success[A](a: A): Read[A] = success((_: UserAnswers) => a)
 
     def success[A](f: UserAnswers => A): Read[A] = pages => {
       val fn: UserAnswers => EitherType[ReaderSuccess[A]] = ua => Right(ReaderSuccess(f(ua), pages))
@@ -56,46 +54,49 @@ package object journeyDomain {
         case ReaderSuccess(Some(value), pages) => UserAnswersReader.success(value).apply(pages)
         case ReaderSuccess(None, pages)        => page.reader.apply(pages)
       }
+
   }
 
   implicit class GettableAsFilterForNextReaderOps[A: Reads](a: Gettable[A]) {
 
-    /** Returns UserAnswersReader[B], where UserAnswersReader[B] which is run only if UserAnswerReader[A] is defined and satisfies the predicate, if it defined
-      * and does not satisfy the predicate overall reader will will fail returning a ReaderError. If the result of UserAnswerReader[A] is not defined then the
-      * overall reader will fail and `next` will not be run
+    /** Returns UserAnswersReader[B], where UserAnswersReader[B] which is run only if UserAnswerReader[A] is defined and
+      * satisfies the predicate, if it defined and does not satisfy the predicate overall reader will will fail
+      * returning a ReaderError. If the result of UserAnswerReader[A] is not defined then the overall reader will fail
+      * and `next` will not be run
       */
     def filterMandatoryDependent[B](predicate: A => Boolean)(next: => Read[B]): Read[B] = pages =>
       a.reader(s"Reader for ${a.path} failed before reaching predicate")
         .apply(pages)
-        .flatMap {
-          case ReaderSuccess(x, pages) =>
-            if (predicate(x)) {
-              next(pages)
-            } else {
-              UserAnswersReader.error[B](a, Some(s"Mandatory predicate failed for ${a.path}")).apply(pages.append(a))
-            }
+        .flatMap { case ReaderSuccess(x, pages) =>
+          if (predicate(x)) {
+            next(pages)
+          } else {
+            UserAnswersReader.error[B](a, Some(s"Mandatory predicate failed for ${a.path}")).apply(pages.append(a))
+          }
         }
 
-    /** Returns UserAnswersReader[Option[B]], where UserAnswersReader[B] which is run only if UserAnswerReader[A] is defined and satisfies the predicate, if it
-      * defined and does not satisfy the predicate overall reader will will return None. If the result of UserAnswerReader[A] is not defined then the overall
-      * reader will fail and `next` will not be run
+    /** Returns UserAnswersReader[Option[B]], where UserAnswersReader[B] which is run only if UserAnswerReader[A] is
+      * defined and satisfies the predicate, if it defined and does not satisfy the predicate overall reader will will
+      * return None. If the result of UserAnswerReader[A] is not defined then the overall reader will fail and `next`
+      * will not be run
       */
     def filterOptionalDependent[B](predicate: A => Boolean)(next: => Read[B]): Read[Option[B]] = pages =>
       a.reader(s"Reader for ${a.path} failed before reaching predicate")
         .apply(pages)
-        .flatMap {
-          case ReaderSuccess(x, pages) =>
-            if (predicate(x)) {
-              next.toOption.apply(pages)
-            } else {
-              UserAnswersReader.none.apply(pages)
-            }
+        .flatMap { case ReaderSuccess(x, pages) =>
+          if (predicate(x)) {
+            next.toOption.apply(pages)
+          } else {
+            UserAnswersReader.none.apply(pages)
+          }
         }
+
   }
 
   implicit class GettableAsReaderOps[A](a: Gettable[A]) {
 
-    /** Returns a reader for [[Gettable]], which will succeed with an [[A]] if the value is defined and will fail if it is not defined
+    /** Returns a reader for [[Gettable]], which will succeed with an [[A]] if the value is defined and will fail if it
+      * is not defined
       */
 
     def reader(implicit reads: Reads[A]): Read[A] = reader(None)
@@ -122,6 +123,7 @@ package object journeyDomain {
       }
       UserAnswersReader(fn)
     }
+
   }
 
   implicit class JsArrayGettableAsReaderOps(jsArray: Gettable[JsArray]) {
@@ -136,17 +138,21 @@ package object journeyDomain {
     def fieldReader[T](page: Index => Gettable[T])(implicit rds: Reads[T]): Read[Seq[T]] = pages => {
       val fn: UserAnswers => EitherType[ReaderSuccess[Seq[T]]] = ua =>
         Right {
-          ua.get(jsArray).getOrElse(JsArray()).value.indices.foldLeft[ReaderSuccess[Seq[T]]](ReaderSuccess(Nil, pages)) {
-            case (ReaderSuccess(ts, pages), i) =>
+          ua.get(jsArray)
+            .getOrElse(JsArray())
+            .value
+            .indices
+            .foldLeft[ReaderSuccess[Seq[T]]](ReaderSuccess(Nil, pages)) { case (ReaderSuccess(ts, pages), i) =>
               val gettable = page(Index(i))
               ua.get(gettable) match {
                 case Some(t) => ReaderSuccess(ts :+ t, pages)
                 case None    => ReaderSuccess(ts, pages)
               }
-          }
+            }
         }
       UserAnswersReader(fn)
     }
+
   }
 
   type Pages   = Seq[Page]
@@ -172,15 +178,15 @@ package object journeyDomain {
         case x if pages.contains(x) => pages
         case x                      => pages :+ x
       }
+
   }
 
   implicit class RichRead[A](value: Read[A]) {
 
     def map[T <: JourneyDomainModel](fun: A => T): Read[T] =
-      to {
-        a =>
-          val t = fun(a)
-          pages => ReaderSuccess(t, pages.append(t.page)).toUserAnswersReader
+      to { a =>
+        val t = fun(a)
+        pages => ReaderSuccess(t, pages.append(t.page)).toUserAnswersReader
       }
 
     def to[T](fun: A => Read[T]): Read[T] = pages =>
@@ -195,18 +201,20 @@ package object journeyDomain {
 
   implicit class RichOptionOptionRead[A](value: Read[Option[Option[A]]]) {
 
-    def flatten: Read[Option[A]] = value.apply(_).flatMap {
-      case ReaderSuccess(value, pages) => ReaderSuccess(value.flatten, pages).toUserAnswersReader
+    def flatten: Read[Option[A]] = value.apply(_).flatMap { case ReaderSuccess(value, pages) =>
+      ReaderSuccess(value.flatten, pages).toUserAnswersReader
     }
+
   }
 
-  implicit class RichTuple8[A, B, C, D, E, F, G](value: (Read[A], Read[B], Read[C], Read[D], Read[E], Read[F], Read[G])) {
+  implicit class RichTuple8[A, B, C, D, E, F, G](
+      value: (Read[A], Read[B], Read[C], Read[D], Read[E], Read[F], Read[G])
+  ) {
 
     def map[T <: JourneyDomainModel](fun: (A, B, C, D, E, F, G) => T): Read[T] =
-      to {
-        case (a, b, c, d, e, f, g) =>
-          val t = fun(a, b, c, d, e, f, g)
-          pages => ReaderSuccess(t, pages.append(t.page)).toUserAnswersReader
+      to { case (a, b, c, d, e, f, g) =>
+        val t = fun(a, b, c, d, e, f, g)
+        pages => ReaderSuccess(t, pages.append(t.page)).toUserAnswersReader
       }
 
     def to[T](fun: (A, B, C, D, E, F, G) => Read[T]): Read[T] = pages =>
@@ -220,5 +228,7 @@ package object journeyDomain {
         g      <- value._7(f.pages)
         reader <- fun(a.value, b.value, c.value, d.value, e.value, f.value, g.value)(g.pages)
       } yield reader
+
   }
+
 }

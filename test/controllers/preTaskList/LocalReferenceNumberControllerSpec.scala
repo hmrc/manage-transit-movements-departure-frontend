@@ -119,7 +119,8 @@ class LocalReferenceNumberControllerSpec extends SpecBase with AppWithDefaultMoc
         val submissionState = arbitrary[SubmissionState](arbitrarySubmittedSubmissionState).sample.value
 
         when(mockDuplicateService.doesDraftOrSubmissionExistForLrn(any())(any())).thenReturn(Future.successful(true))
-        when(mockSessionRepository.get(any())(any())).thenReturn(Future.successful(Answers(emptyUserAnswers.copy(status = submissionState))))
+        when(mockSessionRepository.get(any())(any()))
+          .thenReturn(Future.successful(Answers(emptyUserAnswers.copy(status = submissionState))))
 
         val invalidAnswer = "ABC123"
 
@@ -270,4 +271,5 @@ class LocalReferenceNumberControllerSpec extends SpecBase with AppWithDefaultMoc
       }
     }
   }
+
 }

@@ -40,6 +40,7 @@ class UserAnswersSpec extends SpecBase {
         case Some(_) => userAnswers.remove(TestCleanupPage)
         case _       => super.cleanup(value, userAnswers)
       }
+
   }
 
   case object TestCleanupPage extends QuestionPage[String] {
@@ -123,4 +124,5 @@ class UserAnswersSpec extends SpecBase {
       }
     }
   }
+
 }

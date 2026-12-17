@@ -32,12 +32,11 @@ object CustomsOffice {
   implicit val format: OFormat[CustomsOffice] = Json.format[CustomsOffice]
 
   val reads: Reads[CustomsOffice] =
-    (
-      (__ \ "referenceNumber").read[String] and
-        (__ \ "customsOfficeLsd" \ "customsOfficeUsualName").read[String] and
-        (__ \ "phoneNumber").readNullable[String] and
-        (__ \ "countryCode").read[String]
-    )(CustomsOffice.apply)
+    (__ \ "referenceNumber")
+      .read[String]
+      .and((__ \ "customsOfficeLsd" \ "customsOfficeUsualName").read[String])
+      .and((__ \ "phoneNumber").readNullable[String])
+      .and((__ \ "countryCode").read[String])(CustomsOffice.apply)
 
   implicit val order: Order[CustomsOffice] = (x: CustomsOffice, y: CustomsOffice) => (x, y).compareBy(_.name, _.id)
 
@@ -45,11 +44,12 @@ object CustomsOffice {
     Reads.list(reads)
 
   def queryParameters(
-    roles: Seq[String] = Nil,
-    countryCodes: Seq[String] = Nil
+      roles: Seq[String] = Nil,
+      countryCodes: Seq[String] = Nil
   ): Seq[(String, String)] =
     Seq(
       countryCodes.map("countryCodes" -> _),
       roles.map("roles" -> _)
     ).flatten
+
 }

@@ -30,13 +30,11 @@ class SessionServiceSpec extends SpecBase with ScalaCheckPropertyChecks with Gen
 
   "get" - {
     "when LRN exists" - {
-      "must return Some value" in {
-        forAll(arbitrary[String]) {
-          lrn =>
-            implicit val request: FakeRequest[?] = fakeRequest.withSession(SessionService.key -> lrn)
-            sessionService.get.get mustEqual lrn
+      "must return Some value" in
+        forAll(arbitrary[String]) { lrn =>
+          implicit val request: FakeRequest[?] = fakeRequest.withSession(SessionService.key -> lrn)
+          sessionService.get.get mustEqual lrn
         }
-      }
     }
 
     "when LRN does not exist" - {
@@ -48,27 +46,23 @@ class SessionServiceSpec extends SpecBase with ScalaCheckPropertyChecks with Gen
   }
 
   "set" - {
-    "must set LRN in session" in {
-      forAll(arbitrary[LocalReferenceNumber]) {
-        lrn =>
-          implicit val request: FakeRequest[?] = fakeRequest
-          val resultBefore                     = Ok
-          resultBefore.session.get(SessionService.key) must not be defined
-          val resultAfter = sessionService.set(resultBefore, lrn)
-          resultAfter.session.get(SessionService.key).get mustEqual lrn.toString
+    "must set LRN in session" in
+      forAll(arbitrary[LocalReferenceNumber]) { lrn =>
+        implicit val request: FakeRequest[?] = fakeRequest
+        val resultBefore                     = Ok
+        resultBefore.session.get(SessionService.key) must not be defined
+        val resultAfter = sessionService.set(resultBefore, lrn)
+        resultAfter.session.get(SessionService.key).get mustEqual lrn.toString
       }
-    }
 
-    "must overwrite LRN in session" in {
-      forAll(arbitrary[LocalReferenceNumber], arbitrary[LocalReferenceNumber]) {
-        (lrn1, lrn2) =>
-          implicit val request: FakeRequest[?] = fakeRequest.withSession(SessionService.key -> lrn1.toString)
-          val resultBefore                     = Ok
-          resultBefore.session.get(SessionService.key) must be(defined)
-          val resultAfter = sessionService.set(resultBefore, lrn2)
-          resultAfter.session.get(SessionService.key).get mustEqual lrn2.toString
+    "must overwrite LRN in session" in
+      forAll(arbitrary[LocalReferenceNumber], arbitrary[LocalReferenceNumber]) { (lrn1, lrn2) =>
+        implicit val request: FakeRequest[?] = fakeRequest.withSession(SessionService.key -> lrn1.toString)
+        val resultBefore                     = Ok
+        resultBefore.session.get(SessionService.key) must be(defined)
+        val resultAfter = sessionService.set(resultBefore, lrn2)
+        resultAfter.session.get(SessionService.key).get mustEqual lrn2.toString
       }
-    }
   }
 
   "remove" - {
@@ -81,16 +75,15 @@ class SessionServiceSpec extends SpecBase with ScalaCheckPropertyChecks with Gen
         resultAfter.session.get(SessionService.key) must not be defined
       }
 
-      "when there is an LRN in the session" in {
-        forAll(arbitrary[LocalReferenceNumber]) {
-          lrn =>
-            implicit val request: FakeRequest[?] = fakeRequest.withSession(SessionService.key -> lrn.toString)
-            val resultBefore                     = Ok
-            resultBefore.session.get(SessionService.key) must be(defined)
-            val resultAfter = sessionService.remove(resultBefore)
-            resultAfter.session.get(SessionService.key) must not be defined
+      "when there is an LRN in the session" in
+        forAll(arbitrary[LocalReferenceNumber]) { lrn =>
+          implicit val request: FakeRequest[?] = fakeRequest.withSession(SessionService.key -> lrn.toString)
+          val resultBefore                     = Ok
+          resultBefore.session.get(SessionService.key) must be(defined)
+          val resultAfter = sessionService.remove(resultBefore)
+          resultAfter.session.get(SessionService.key) must not be defined
         }
-      }
     }
   }
+
 }

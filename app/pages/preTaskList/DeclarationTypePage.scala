@@ -40,4 +40,5 @@ case object DeclarationTypePage extends QuestionPage[DeclarationType] {
 
   override def route(userAnswers: UserAnswers, mode: Mode): Option[Call] =
     Some(controllers.preTaskList.routes.DeclarationTypeController.onPageLoad(userAnswers.lrn, mode))
+
 }

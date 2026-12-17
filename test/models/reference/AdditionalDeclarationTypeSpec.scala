@@ -25,74 +25,65 @@ class AdditionalDeclarationTypeSpec extends SpecBase with ScalaCheckPropertyChec
 
   "AdditionalDeclarationType" - {
 
-    "must serialise" in {
-      forAll(nonEmptyString, nonEmptyString) {
-        (code, description) =>
-          val additionalDeclarationType = AdditionalDeclarationType(code, description)
-          Json.toJson(additionalDeclarationType) mustEqual Json.parse(s"""
-               |{
-               |  "code": "$code",
-               |  "description": "$description"
-               |}
-               |""".stripMargin)
+    "must serialise" in
+      forAll(nonEmptyString, nonEmptyString) { (code, description) =>
+        val additionalDeclarationType = AdditionalDeclarationType(code, description)
+        Json.toJson(additionalDeclarationType) mustEqual Json.parse(s"""
+                                                                       |{
+                                                                       |  "code": "$code",
+                                                                       |  "description": "$description"
+                                                                       |}
+                                                                       |""".stripMargin)
       }
-    }
 
     "must deserialise" - {
-      "when json contains an additional declaration type" in {
-        forAll(nonEmptyString, nonEmptyString) {
-          (code, description) =>
-            val additionalDeclarationType = AdditionalDeclarationType(code, description)
-            Json
-              .parse(s"""
-                         |{
-                         |  "key": "$code",
-                         |  "value": "$description"
-                         |}
-                         |""".stripMargin)
-              .as[AdditionalDeclarationType](AdditionalDeclarationType.reads) mustEqual additionalDeclarationType
-        }
-      }
-    }
-
-    "must read from mongo" in {
-      forAll(nonEmptyString, nonEmptyString) {
-        (code, description) =>
+      "when json contains an additional declaration type" in
+        forAll(nonEmptyString, nonEmptyString) { (code, description) =>
           val additionalDeclarationType = AdditionalDeclarationType(code, description)
           Json
             .parse(s"""
-                 |{
-                 |  "code": "$code",
-                 |  "description": "$description"
-                 |}
-                 |""".stripMargin)
-            .as[AdditionalDeclarationType] mustEqual additionalDeclarationType
-      }
+                      |{
+                      |  "key": "$code",
+                      |  "value": "$description"
+                      |}
+                      |""".stripMargin)
+            .as[AdditionalDeclarationType](AdditionalDeclarationType.reads) mustEqual additionalDeclarationType
+        }
     }
+
+    "must read from mongo" in
+      forAll(nonEmptyString, nonEmptyString) { (code, description) =>
+        val additionalDeclarationType = AdditionalDeclarationType(code, description)
+        Json
+          .parse(s"""
+                    |{
+                    |  "code": "$code",
+                    |  "description": "$description"
+                    |}
+                    |""".stripMargin)
+          .as[AdditionalDeclarationType] mustEqual additionalDeclarationType
+      }
 
     "must fail to deserialise" - {
-      "when json is in unexpected shape" in {
-        forAll(nonEmptyString, nonEmptyString) {
-          (key, value) =>
-            val json = Json.parse(s"""
-                 |{
-                 |  "$key" : "$value"
-                 |}
-                 |""".stripMargin)
+      "when json is in unexpected shape" in
+        forAll(nonEmptyString, nonEmptyString) { (key, value) =>
+          val json = Json.parse(s"""
+                                   |{
+                                   |  "$key" : "$value"
+                                   |}
+                                   |""".stripMargin)
 
-            val result = json.validate[AdditionalDeclarationType]
+          val result = json.validate[AdditionalDeclarationType]
 
-            result mustBe a[JsError]
+          result mustBe a[JsError]
         }
-      }
     }
 
-    "must format as string" in {
-      forAll(nonEmptyString, nonEmptyString) {
-        (code, description) =>
-          val additionalDeclarationType = AdditionalDeclarationType(code, description)
-          additionalDeclarationType.toString mustEqual s"$code - $description"
+    "must format as string" in
+      forAll(nonEmptyString, nonEmptyString) { (code, description) =>
+        val additionalDeclarationType = AdditionalDeclarationType(code, description)
+        additionalDeclarationType.toString mustEqual s"$code - $description"
       }
-    }
   }
+
 }

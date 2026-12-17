@@ -35,26 +35,16 @@ class LocalReferenceNumberSpec extends SpecBase with Generators {
       result.value mustEqual lrn
     }
 
-    "must deserialise" in {
-      forAll(arbitrary[LocalReferenceNumber]) {
-        lrn =>
-          JsString(lrn.toString).as[LocalReferenceNumber] mustEqual lrn
-      }
-    }
+    "must deserialise" in
+      forAll(arbitrary[LocalReferenceNumber])(lrn => JsString(lrn.toString).as[LocalReferenceNumber] mustEqual lrn)
 
-    "must serialise" in {
-      forAll(arbitrary[LocalReferenceNumber]) {
-        lrn =>
-          Json.toJson(lrn) mustEqual JsString(lrn.toString)
-      }
-    }
+    "must serialise" in
+      forAll(arbitrary[LocalReferenceNumber])(lrn => Json.toJson(lrn) mustEqual JsString(lrn.toString))
 
-    "must treat .apply and .toString as dual" in {
-
-      forAll(arbitrary[LocalReferenceNumber]) {
-        lrn =>
-          new LocalReferenceNumber(lrn.toString).value mustEqual lrn.toString
+    "must treat .apply and .toString as dual" in
+      forAll(arbitrary[LocalReferenceNumber]) { lrn =>
+        new LocalReferenceNumber(lrn.toString).value mustEqual lrn.toString
       }
-    }
   }
+
 }

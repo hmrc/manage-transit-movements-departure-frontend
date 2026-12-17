@@ -22,7 +22,11 @@ import org.scalacheck.Arbitrary.arbitrary
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import viewModels.taskList.TaskStatus.*
 
-class TraderDetailsTaskSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class TraderDetailsTaskSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   "name" - {
     "must be Trader Details" - {
@@ -65,22 +69,19 @@ class TraderDetailsTaskSpec extends SpecBase with AppWithDefaultMockFixtures wit
   }
 
   "id" - {
-    "must be trader-details" in {
-      forAll(arbitrary[TaskStatus]) {
-        taskStatus =>
-          val task = TraderDetailsTask(taskStatus)
-          task.id mustEqual "trader-details"
+    "must be trader-details" in
+      forAll(arbitrary[TaskStatus]) { taskStatus =>
+        val task = TraderDetailsTask(taskStatus)
+        task.id mustEqual "trader-details"
       }
-    }
   }
 
   "href" - {
-    "must end with /trader-details" in {
-      forAll(arbitrary[TaskStatus]) {
-        taskStatus =>
-          val task = TraderDetailsTask(taskStatus)
-          task.href(lrn)(frontendAppConfig) must endWith(s"/trader-details/$lrn")
+    "must end with /trader-details" in
+      forAll(arbitrary[TaskStatus]) { taskStatus =>
+        val task = TraderDetailsTask(taskStatus)
+        task.href(lrn)(frontendAppConfig) must endWith(s"/trader-details/$lrn")
       }
-    }
   }
+
 }

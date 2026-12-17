@@ -42,6 +42,7 @@ case object OfficeOfDeparturePage extends QuestionPage[CustomsOffice] {
 
   override def route(userAnswers: UserAnswers, mode: Mode): Option[Call] =
     Some(controllers.preTaskList.routes.OfficeOfDepartureController.onPageLoad(userAnswers.lrn, mode))
+
 }
 
 case object OfficeOfDepartureInCL112Page extends QuestionPage[Boolean] {

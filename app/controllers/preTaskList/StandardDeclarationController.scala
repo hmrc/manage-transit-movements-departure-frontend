@@ -32,32 +32,28 @@ import javax.inject.Inject
 import scala.concurrent.ExecutionContext
 
 class StandardDeclarationController @Inject() (
-  override val messagesApi: MessagesApi,
-  sessionRepository: SessionRepository,
-  val controllerComponents: MessagesControllerComponents,
-  checkIfPreTaskListAlreadyCompleted: PreTaskListCompletedAction,
-  val config: FrontendAppConfig,
-  navigatorProvider: PreTaskListNavigatorProvider,
-  actions: Actions,
-  view: StandardDeclarationView
+    override val messagesApi: MessagesApi,
+    sessionRepository: SessionRepository,
+    val controllerComponents: MessagesControllerComponents,
+    checkIfPreTaskListAlreadyCompleted: PreTaskListCompletedAction,
+    val config: FrontendAppConfig,
+    navigatorProvider: PreTaskListNavigatorProvider,
+    actions: Actions,
+    view: StandardDeclarationView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController
     with I18nSupport {
 
   def onPageLoad(lrn: LocalReferenceNumber, mode: Mode): Action[AnyContent] = actions
     .requireData(lrn)
-    .andThen(checkIfPreTaskListAlreadyCompleted) {
-      implicit request =>
-        Ok(view(lrn, mode))
-    }
+    .andThen(checkIfPreTaskListAlreadyCompleted)(implicit request => Ok(view(lrn, mode)))
 
   def onSubmit(lrn: LocalReferenceNumber, mode: Mode): Action[AnyContent] = actions
     .requireData(lrn)
-    .async {
-      implicit request =>
-        val navigator: UserAnswersNavigator = navigatorProvider(mode)
+    .async { implicit request =>
+      val navigator: UserAnswersNavigator = navigatorProvider(mode)
 
-        StandardDeclarationPage.writeToUserAnswers("A").writeToSession(sessionRepository).navigateWith(navigator)
+      StandardDeclarationPage.writeToUserAnswers("A").writeToSession(sessionRepository).navigateWith(navigator)
     }
 
 }

@@ -34,31 +34,35 @@ class DeclarationSubmittedViewSpec extends PanelViewBehaviours with Generators {
 
   override val prefix: String = "declarationSubmitted"
 
-  behave like pageWithTitle()
+  behave.like(pageWithTitle())
 
-  behave like pageWithoutBackLink()
+  behave.like(pageWithoutBackLink())
 
-  behave like pageWithHeading()
+  behave.like(pageWithHeading())
 
-  behave like pageWithPanel(s"for Local Reference Number (LRN) $lrn")
+  behave.like(pageWithPanel(s"for Local Reference Number (LRN) $lrn"))
 
-  behave like pageWithLink(
-    "departure-declarations",
-    "Check the status of departure declarations",
-    "http://localhost:9485/manage-transit-movements/view-departure-declarations"
+  behave.like(
+    pageWithLink(
+      "departure-declarations",
+      "Check the status of departure declarations",
+      "http://localhost:9485/manage-transit-movements/view-departure-declarations"
+    )
   )
 
-  behave like pageWithPartialContent("p", " to find out when goods have been released.")
+  behave.like(pageWithPartialContent("p", " to find out when goods have been released."))
 
   "when office of destination has a telephone number" - {
     val officeOfDestination = CustomsOffice("GB123", "Office 123", Some("+123"), "GB")
     val view                = applyView(officeOfDestination)
     val doc                 = parseView(view)
 
-    behave like pageWithContent(
-      doc,
-      "p",
-      "If the goods are not released when expected or you have another problem, contact Customs at Office 123 on +123."
+    behave.like(
+      pageWithContent(
+        doc,
+        "p",
+        "If the goods are not released when expected or you have another problem, contact Customs at Office 123 on +123."
+      )
     )
   }
 
@@ -67,24 +71,31 @@ class DeclarationSubmittedViewSpec extends PanelViewBehaviours with Generators {
     val view                = applyView(officeOfDestination)
     val doc                 = parseView(view)
 
-    behave like pageWithContent(
-      doc,
-      "p",
-      "If the goods are not released when expected or you have another problem, contact Customs at Office 123."
+    behave.like(
+      pageWithContent(
+        doc,
+        "p",
+        "If the goods are not released when expected or you have another problem, contact Customs at Office 123."
+      )
     )
   }
 
-  behave like pageWithLink(
-    "new-departure",
-    "Make another departure declaration",
-    "/manage-transit-movements/departures"
+  behave.like(
+    pageWithLink(
+      "new-departure",
+      "Make another departure declaration",
+      "/manage-transit-movements/departures"
+    )
   )
 
-  behave like pageWithContent("h2", "Before you go")
+  behave.like(pageWithContent("h2", "Before you go"))
 
-  behave like pageWithLink(
-    "feedback",
-    "Take a short survey",
-    "http://localhost:9514/feedback/manage-transit-departures"
+  behave.like(
+    pageWithLink(
+      "feedback",
+      "Take a short survey",
+      "http://localhost:9514/feedback/manage-transit-departures"
+    )
   )
+
 }

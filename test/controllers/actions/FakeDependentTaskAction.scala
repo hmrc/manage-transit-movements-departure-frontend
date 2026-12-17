@@ -29,4 +29,5 @@ class FakeDependentTaskAction @Inject() () extends DependentTaskAction {
 
   override protected def executionContext: ExecutionContext =
     scala.concurrent.ExecutionContext.Implicits.global
+
 }

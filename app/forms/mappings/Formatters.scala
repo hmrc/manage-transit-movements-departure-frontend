@@ -22,7 +22,9 @@ import play.api.data.format.Formatter
 
 trait Formatters {
 
-  private[mappings] def stringFormatter(errorKey: String, args: Seq[Any] = Seq.empty)(f: String => String): Formatter[String] = new Formatter[String] {
+  private[mappings] def stringFormatter(errorKey: String, args: Seq[Any] = Seq.empty)(
+      f: String => String
+  ): Formatter[String] = new Formatter[String] {
 
     override def bind(key: String, data: Map[String, String]): Either[Seq[FormError], String] = {
       val g: String => String = x => f(x.trim)
@@ -37,7 +39,11 @@ trait Formatters {
       Map(key -> value)
   }
 
-  private[mappings] def booleanFormatter(requiredKey: String, invalidKey: String, args: Seq[Any] = Seq.empty): Formatter[Boolean] =
+  private[mappings] def booleanFormatter(
+      requiredKey: String,
+      invalidKey: String,
+      args: Seq[Any] = Seq.empty
+  ): Formatter[Boolean] =
     new Formatter[Boolean] {
 
       private val baseFormatter = stringFormatter(requiredKey, args)(identity)
@@ -54,15 +60,16 @@ trait Formatters {
       def unbind(key: String, value: Boolean): Map[String, String] = Map(key -> value.toString)
     }
 
-  private[mappings] def enumerableFormatter[A <: Radioable[A]](requiredKey: String, invalidKey: String)(implicit ev: Enumerable[A]): Formatter[A] =
+  private[mappings] def enumerableFormatter[A <: Radioable[A]](requiredKey: String, invalidKey: String)(
+      implicit ev: Enumerable[A]
+  ): Formatter[A] =
     new Formatter[A] {
 
       private val baseFormatter = stringFormatter(requiredKey)(identity)
 
       override def bind(key: String, data: Map[String, String]): Either[Seq[FormError], A] =
-        baseFormatter.bind(key, data).flatMap {
-          str =>
-            ev.withName(str).map(Right.apply).getOrElse(Left(Seq(FormError(key, invalidKey))))
+        baseFormatter.bind(key, data).flatMap { str =>
+          ev.withName(str).map(Right.apply).getOrElse(Left(Seq(FormError(key, invalidKey))))
         }
 
       override def unbind(key: String, value: A): Map[String, String] =
@@ -70,27 +77,26 @@ trait Formatters {
     }
 
   private[mappings] def lrnFormatter(
-    requiredKey: String,
-    lengthKey: String,
-    invalidCharactersKey: String,
-    invalidFormatKey: String
+      requiredKey: String,
+      lengthKey: String,
+      invalidCharactersKey: String,
+      invalidFormatKey: String
   ): Formatter[LocalReferenceNumber] =
     new Formatter[LocalReferenceNumber] {
 
       override def bind(key: String, data: Map[String, String]): Either[Seq[FormError], LocalReferenceNumber] =
         stringFormatter(requiredKey)(_.removeSpaces())
           .bind(key, data)
-          .flatMap {
-            str =>
-              if (str.length <= LocalReferenceNumber.maxLength) {
-                if (str.startsWith("-") || str.startsWith("_")) {
-                  Left(Seq(FormError(key, invalidFormatKey)))
-                } else {
-                  LocalReferenceNumber(str).map(Right.apply).getOrElse(Left(Seq(FormError(key, invalidCharactersKey))))
-                }
+          .flatMap { str =>
+            if (str.length <= LocalReferenceNumber.maxLength) {
+              if (str.startsWith("-") || str.startsWith("_")) {
+                Left(Seq(FormError(key, invalidFormatKey)))
               } else {
-                Left(Seq(FormError(key, lengthKey)))
+                LocalReferenceNumber(str).map(Right.apply).getOrElse(Left(Seq(FormError(key, invalidCharactersKey))))
               }
+            } else {
+              Left(Seq(FormError(key, lengthKey)))
+            }
           }
 
       override def unbind(key: String, value: LocalReferenceNumber): Map[String, String] =
@@ -98,9 +104,9 @@ trait Formatters {
     }
 
   private[mappings] def selectableFormatter[T <: Selectable](
-    selectableList: SelectableList[T],
-    errorKey: String,
-    args: Seq[Any] = Seq.empty
+      selectableList: SelectableList[T],
+      errorKey: String,
+      args: Seq[Any] = Seq.empty
   ): Formatter[T] = new Formatter[T] {
 
     override def bind(key: String, data: Map[String, String]): Either[Seq[FormError], T] = {
@@ -119,4 +125,5 @@ trait Formatters {
     override def unbind(key: String, selectable: T): Map[String, String] =
       Map(key -> selectable.value)
   }
+
 }

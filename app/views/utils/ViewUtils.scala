@@ -46,11 +46,14 @@ object ViewUtils {
       }
 
     def withLegend(legend: String, legendIsVisible: Boolean = true): Radios = {
-      val legendClass = if (legendIsVisible) "govuk-fieldset__legend--m" else "govuk-visually-hidden govuk-!-display-inline"
+      val legendClass =
+        if (legendIsVisible) "govuk-fieldset__legend--m" else "govuk-visually-hidden govuk-!-display-inline"
       radios.copy(
-        fieldset = Some(Fieldset(legend = Some(Legend(content = Text(legend), classes = legendClass, isPageHeading = false))))
+        fieldset =
+          Some(Fieldset(legend = Some(Legend(content = Text(legend), classes = legendClass, isPageHeading = false))))
       )
     }
+
   }
 
   implicit class TextAreaImplicits(textArea: Textarea)(implicit messages: Messages) extends RichTextareaSupport {
@@ -60,15 +63,18 @@ object ViewUtils {
         case Some(value) => textArea.withHeadingAndSectionCaption(Text(heading), Text(value))
         case None        => textArea.withHeading(Text(heading))
       }
+
   }
 
-  implicit class CharacterCountImplicits(characterCount: CharacterCount)(implicit messages: Messages) extends RichCharacterCountSupport {
+  implicit class CharacterCountImplicits(characterCount: CharacterCount)(implicit messages: Messages)
+      extends RichCharacterCountSupport {
 
     def withHeadingAndCaption(heading: String, caption: Option[String]): CharacterCount =
       caption match {
         case Some(value) => characterCount.withHeadingAndSectionCaption(Text(heading), Text(value))
         case None        => characterCount.withHeading(Text(heading))
       }
+
   }
 
   implicit class InputImplicits(input: Input)(implicit messages: Messages) extends RichInputSupport {
@@ -78,9 +84,11 @@ object ViewUtils {
         case Some(value) => input.withHeadingAndSectionCaption(Text(heading), Text(value))
         case None        => input.withHeading(Text(heading))
       }
+
   }
 
-  implicit class ErrorSummaryImplicits(errorSummary: ErrorSummary)(implicit messages: Messages) extends RichErrorSummarySupport {
+  implicit class ErrorSummaryImplicits(errorSummary: ErrorSummary)(implicit messages: Messages)
+      extends RichErrorSummarySupport {
 
     private def withErrorMapping[T](form: Form[T], fieldName: String, args: Seq[String]): ErrorSummary = {
       val arg = form.errors.flatMap(_.args).find(args.contains).getOrElse(args.head).toString
@@ -91,16 +99,17 @@ object ViewUtils {
       val args = Seq("day", "month", "year")
       withErrorMapping(form, fieldName, args)
     }
+
   }
 
-  implicit class FieldsetImplicits(fieldset: Fieldset)(implicit val messages: Messages) extends ImplicitsSupport[Fieldset] {
+  implicit class FieldsetImplicits(fieldset: Fieldset)(implicit val messages: Messages)
+      extends ImplicitsSupport[Fieldset] {
     override def withFormField(field: Field): Fieldset                = fieldset
     override def withFormFieldWithErrorAsHtml(field: Field): Fieldset = fieldset
 
     def withHeadingAndCaption(heading: String, caption: Option[String]): Fieldset =
-      withHeadingLegend(fieldset, Text(heading), caption.map(Text.apply))(
-        (fs, l) => fs.copy(legend = Some(l))
-      )
+      withHeadingLegend(fieldset, Text(heading), caption.map(Text.apply))((fs, l) => fs.copy(legend = Some(l)))
+
   }
 
   implicit class SelectImplicits(select: Select)(implicit messages: Messages) extends RichSelectSupport {
@@ -110,6 +119,7 @@ object ViewUtils {
         case Some(value) => select.withHeadingAndSectionCaption(Text(heading), Text(value))
         case None        => select.withHeading(Text(heading))
       }
+
   }
 
   implicit class DateInputImplicits(dateInput: DateInput)(implicit messages: Messages) extends RichDateInputSupport {
@@ -121,7 +131,14 @@ object ViewUtils {
       }
 
     def withVisuallyHiddenLegend(legend: String): DateInput =
-      dateInput.copy(fieldset = Some(Fieldset(legend = Some(Legend(content = Text(legend), isPageHeading = false, classes = "govuk-visually-hidden")))))
+      dateInput.copy(fieldset =
+        Some(
+          Fieldset(legend =
+            Some(Legend(content = Text(legend), isPageHeading = false, classes = "govuk-visually-hidden"))
+          )
+        )
+      )
+
   }
 
   implicit class StringImplicits(string: String) {

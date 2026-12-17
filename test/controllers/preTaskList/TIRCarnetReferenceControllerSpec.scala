@@ -33,7 +33,11 @@ import views.html.preTaskList.TirCarnetReferenceView
 
 import scala.concurrent.Future
 
-class TIRCarnetReferenceControllerSpec extends SpecBase with AppWithDefaultMockFixtures with ScalaCheckPropertyChecks with Generators {
+class TIRCarnetReferenceControllerSpec
+    extends SpecBase
+    with AppWithDefaultMockFixtures
+    with ScalaCheckPropertyChecks
+    with Generators {
 
   private val formProvider = new TIRCarnetReferenceFormProvider()
   private val form         = formProvider()
@@ -138,4 +142,5 @@ class TIRCarnetReferenceControllerSpec extends SpecBase with AppWithDefaultMockF
       redirectLocation(result).value mustEqual controllers.routes.SessionExpiredController.onPageLoad(Some(lrn)).url
     }
   }
+
 }

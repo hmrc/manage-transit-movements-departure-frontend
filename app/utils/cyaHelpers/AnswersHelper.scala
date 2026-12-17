@@ -27,11 +27,11 @@ class AnswersHelper(userAnswers: UserAnswers, mode: Mode)(implicit messages: Mes
   protected def lrn: LocalReferenceNumber = userAnswers.lrn
 
   protected def getAnswerAndBuildRow[T](
-    page: QuestionPage[T],
-    formatAnswer: T => Content,
-    prefix: String,
-    id: Option[String],
-    args: Any*
+      page: QuestionPage[T],
+      formatAnswer: T => Content,
+      prefix: String,
+      id: Option[String],
+      args: Any*
   )(implicit rds: Reads[T]): Option[SummaryListRow] =
     for {
       answer <- userAnswers.get(page)

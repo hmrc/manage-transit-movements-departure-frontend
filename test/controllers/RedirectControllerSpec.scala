@@ -52,4 +52,5 @@ class RedirectControllerSpec extends SpecBase with AppWithDefaultMockFixtures {
 
     verify(mockSessionService).remove(any())(any())
   }
+
 }

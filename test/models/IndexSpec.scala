@@ -56,14 +56,13 @@ class IndexSpec extends SpecBase with ScalaCheckPropertyChecks with Generators {
     }
 
     "must return false" - {
-      "when position is not 0" in {
-        forAll(positiveInts) {
-          position =>
-            val index  = Index(position)
-            val result = index.isFirst
-            result.mustEqual(false)
+      "when position is not 0" in
+        forAll(positiveInts) { position =>
+          val index  = Index(position)
+          val result = index.isFirst
+          result.mustEqual(false)
         }
-      }
     }
   }
+
 }

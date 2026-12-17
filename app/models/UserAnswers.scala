@@ -24,11 +24,11 @@ import viewModels.taskList.TaskStatus
 import scala.util.{Failure, Success, Try}
 
 final case class UserAnswers(
-  lrn: LocalReferenceNumber,
-  eoriNumber: EoriNumber,
-  data: JsObject = Json.obj(),
-  tasks: Map[String, TaskStatus] = Map(),
-  status: SubmissionState.Value
+    lrn: LocalReferenceNumber,
+    eoriNumber: EoriNumber,
+    data: JsObject = Json.obj(),
+    tasks: Map[String, TaskStatus] = Map(),
+    status: SubmissionState.Value
 ) {
 
   def get[A](page: Gettable[A])(implicit rds: Reads[A]): Option[A] =
@@ -49,7 +49,7 @@ final case class UserAnswers(
 
     get(page) match {
       case Some(`value`) => Success(this)
-      case _             => updatedData flatMap cleanup
+      case _             => updatedData.flatMap(cleanup)
     }
   }
 
@@ -63,6 +63,7 @@ final case class UserAnswers(
     val tasks = this.tasks.updated(section, status)
     this.copy(tasks = tasks)
   }
+
 }
 
 object UserAnswers {
@@ -70,24 +71,20 @@ object UserAnswers {
   import play.api.libs.functional.syntax.*
 
   implicit lazy val reads: Reads[UserAnswers] =
-    (
-      (__ \ "lrn").read[LocalReferenceNumber] and
-        (__ \ "eoriNumber").read[EoriNumber] and
-        (__ \ "data").read[JsObject] and
-        (__ \ "tasks").read[Map[String, TaskStatus]] and
-        (__ \ "isSubmitted").read[SubmissionState.Value]
-    )(UserAnswers.apply)
+    (__ \ "lrn")
+      .read[LocalReferenceNumber]
+      .and((__ \ "eoriNumber").read[EoriNumber])
+      .and((__ \ "data").read[JsObject])
+      .and((__ \ "tasks").read[Map[String, TaskStatus]])
+      .and((__ \ "isSubmitted").read[SubmissionState.Value])(UserAnswers.apply)
 
   implicit lazy val writes: Writes[UserAnswers] =
-    (
-      (__ \ "lrn").write[LocalReferenceNumber] and
-        (__ \ "eoriNumber").write[EoriNumber] and
-        (__ \ "data").write[JsObject] and
-        (__ \ "tasks").write[Map[String, TaskStatus]] and
-        (__ \ "isSubmitted").write[SubmissionState.Value]
-    )(
-      ua => Tuple.fromProductTyped(ua)
-    )
+    (__ \ "lrn")
+      .write[LocalReferenceNumber]
+      .and((__ \ "eoriNumber").write[EoriNumber])
+      .and((__ \ "data").write[JsObject])
+      .and((__ \ "tasks").write[Map[String, TaskStatus]])
+      .and((__ \ "isSubmitted").write[SubmissionState.Value])(ua => Tuple.fromProductTyped(ua))
 
   implicit lazy val format: Format[UserAnswers] = Format(reads, writes)
 }

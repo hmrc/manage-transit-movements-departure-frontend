@@ -26,9 +26,13 @@ import uk.gov.hmrc.http.HeaderCarrier
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class DeclarationTypesService @Inject() (referenceDataConnector: ReferenceDataConnector)(implicit ec: ExecutionContext) {
+class DeclarationTypesService @Inject() (referenceDataConnector: ReferenceDataConnector)(
+    implicit ec: ExecutionContext
+) {
 
-  def getDeclarationTypes(officeOfDeparture: CustomsOffice, procedureType: ProcedureType)(implicit hc: HeaderCarrier): Future[Seq[DeclarationType]] =
+  def getDeclarationTypes(officeOfDeparture: CustomsOffice, procedureType: ProcedureType)(
+      implicit hc: HeaderCarrier
+  ): Future[Seq[DeclarationType]] =
     referenceDataConnector
       .getDeclarationTypes()
       .map(_.resolve())
@@ -37,12 +41,13 @@ class DeclarationTypesService @Inject() (referenceDataConnector: ReferenceDataCo
       .map(filter(_, officeOfDeparture, procedureType))
 
   private def filter(
-    declarationTypes: Seq[DeclarationType],
-    officeOfDeparture: CustomsOffice,
-    procedureType: ProcedureType
+      declarationTypes: Seq[DeclarationType],
+      officeOfDeparture: CustomsOffice,
+      procedureType: ProcedureType
   ): Seq[DeclarationType] =
     (officeOfDeparture.countryId.startsWith(XI), procedureType) match {
       case (true, ProcedureType.Normal) => declarationTypes
       case _                            => declarationTypes.filterNot(_.isTIR)
     }
+
 }
