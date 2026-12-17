@@ -193,13 +193,13 @@ function initialiseJourneys() {
         journey.addPages(
             [
                 new InputPage("/manage-transit-movements/departures/items/1/description/", "Item description"),
-                new SelectPage("/manage-transit-movements/departures/items/1/transport-equipment/", "(1) Transport equipment", "equipment"),
+                new SelectPage("/manage-transit-movements/departures/items/1/transport-equipment/", "1", "equipment"),
                 new ButtonPage("/manage-transit-movements/departures/items/1/declaration-type/", "value"),
                 new SelectPage("/manage-transit-movements/departures/items/1/country-of-destination/", "IT", "country"),
                 new InputPage("/manage-transit-movements/departures/items/1/ucr/", "UCR"),
                 new ButtonPage("/manage-transit-movements/departures/items/1/cus-code/add/", "value"),
                 new InputPage("/manage-transit-movements/departures/items/1/cus-code/", "0010001-6"),
-                new InputPage("/manage-transit-movements/departures/items/1/commodity-code/", "123456"),
+                new InputPage("/manage-transit-movements/departures/items/1/commodity-code/", "010130"),
                 new ButtonPage("/manage-transit-movements/departures/items/1/dangerous-goods/add/", "value"),
                 new ButtonPage("/manage-transit-movements/departures/items/1/consignee/add-eori-tin/", "value"),
                 new InputPage("/manage-transit-movements/departures/items/1/consignee/eori-tin/", "GB123456789000"),
