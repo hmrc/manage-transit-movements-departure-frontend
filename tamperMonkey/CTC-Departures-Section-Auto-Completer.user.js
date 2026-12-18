@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CTC-Departures Section Auto Completer
 // @namespace    http://tampermonkey.net/
-// @version      16.4
+// @version      17.0
 // @description  Script to automatically fill out CTC sections
 // @author       Reece-Carruthers
 // @author       Tega-Okeremeta
@@ -124,17 +124,17 @@ function initialiseJourneys() {
         let journey = new Journey("transportDetailsJourney", "Transport Details", "/manage-transit-movements/departures/transport-details/", "10131", "transport-details-status")
         journey.addPages(
             [
-                new SelectPage("/manage-transit-movements/departures/transport-details/country-of-dispatch/", "IT"),
                 new ButtonPage("/manage-transit-movements/departures/transport-details/apply-ucr-to-all-items/", "value-no"),
-                new ButtonPage("/manage-transit-movements/departures/transport-details/items-same-destination-country/", "value-no"),
+                new ButtonPage("/manage-transit-movements/departures/transport-details/items-same-dispatch-country/", "value"),
+                new SelectPage("/manage-transit-movements/departures/transport-details/country-of-dispatch/", "IT", "country"),
+                new ButtonPage("/manage-transit-movements/departures/transport-details/add-country-of-destination/", "value-no"),
                 new ButtonPage("/manage-transit-movements/departures/transport-details/containers/", "value-no"),
                 new ButtonPage("/manage-transit-movements/departures/transport-details/inland-mode-of-transport/add/", "value"),
                 new ButtonPage("/manage-transit-movements/departures/transport-details/inland-mode-of-transport/", "value_1"),
-                new ButtonPage("/manage-transit-movements/departures/transport-details/departure-means-of-transport/add-identification-type/", "value"),
                 new ButtonPage("/manage-transit-movements/departures/transport-details/departure-means-of-transport/1/identification/", "value"),
                 new InputPage("/manage-transit-movements/departures/transport-details/departure-means-of-transport/1/identification-number/", "wagon12"),
-                new ButtonPage("/manage-transit-movements/departures/transport-details/departure-means-of-transport/add-country/", "value"),
                 new SelectPage("/manage-transit-movements/departures/transport-details/departure-means-of-transport/1/country/", "GB", "country"),
+                new CheckYourAnswersPage("/manage-transit-movements/departures/transport-details/departure-means-of-transport/1/check-answers/"),
                 new ButtonPage("/manage-transit-movements/departures/transport-details/departure-means-of-transport/add-another/", "value-no"),
                 new ButtonPage("/manage-transit-movements/departures/transport-details/border-mode-of-transport/add/", "value-no"),
                 new ButtonPage("/manage-transit-movements/departures/transport-details/border-mode-of-transport/", "value"),
@@ -193,15 +193,13 @@ function initialiseJourneys() {
         journey.addPages(
             [
                 new InputPage("/manage-transit-movements/departures/items/1/description/", "Item description"),
+                new SelectPage("/manage-transit-movements/departures/items/1/transport-equipment/", "1", "equipment"),
                 new ButtonPage("/manage-transit-movements/departures/items/1/declaration-type/", "value"),
-                new ButtonPage("/manage-transit-movements/departures/items/1/payment-method/add/", "value-no"),
                 new SelectPage("/manage-transit-movements/departures/items/1/country-of-destination/", "IT", "country"),
-                new ButtonPage("/manage-transit-movements/departures/items/1/add-ucr/", "value"),
                 new InputPage("/manage-transit-movements/departures/items/1/ucr/", "UCR"),
                 new ButtonPage("/manage-transit-movements/departures/items/1/cus-code/add/", "value"),
                 new InputPage("/manage-transit-movements/departures/items/1/cus-code/", "0010001-6"),
-                new ButtonPage("/manage-transit-movements/departures/items/1/commodity-code/add/", "value"),
-                new InputPage("/manage-transit-movements/departures/items/1/commodity-code/", "123ABC"),
+                new InputPage("/manage-transit-movements/departures/items/1/commodity-code/", "010130"),
                 new ButtonPage("/manage-transit-movements/departures/items/1/dangerous-goods/add/", "value"),
                 new ButtonPage("/manage-transit-movements/departures/items/1/consignee/add-eori-tin/", "value"),
                 new InputPage("/manage-transit-movements/departures/items/1/consignee/eori-tin/", "GB123456789000"),
@@ -312,9 +310,9 @@ function completeJourney(journey) {
         GM_setValue(journey._button.id, true)
         if (currentPageIs(`/manage-transit-movements/departures/${getLRN()}/declaration-summary`)) {
             if (location.hostname === "localhost") {
-                location.href = `http:\/\/localhost:${journey.localHostPort}${journey.journeyStartUrl}${getLRN()}`
+                location.href = appendLRN(`http:\/\/localhost:${journey.localHostPort}${journey.journeyStartUrl}`)
             } else {
-                location.href = `${journey.journeyStartUrl}/${getLRN()}`
+                location.href = appendLRN(`${journey.journeyStartUrl}`)
             }
         }
     } else {
@@ -382,6 +380,9 @@ function displayButtons(journeys) {
     const panel = document.createElement('div')
     GM_addStyle(` .guiStyle { position: absolute; top: 50px; display: grid; grid-template-rows: repeat(${journeys.length + 1}, 1fr);`)
     panel.classList.add('guiStyle')
+
+    panel.appendChild(new ToggleAutoSubmitButton().button)
+
     journeys.forEach(journey => {
         if (!isJourneyComplete(journey)) {
             if (journeyCannotBeStarted(journey)) {
@@ -403,6 +404,9 @@ function displayPanicButton(journeys) {
     const panel = document.createElement('div')
     GM_addStyle(` .guiStyle { position: absolute; top: 50px; display: grid; grid-template-rows: repeat(1, 1fr);`)
     panel.classList.add('guiStyle')
+
+    panel.appendChild(new ToggleAutoSubmitButton().button)
+
     let journeyIds = getJourneyIDs(journeys)
     panel.appendChild(new StopScriptsButton(journeyIds).button)
     return panel
@@ -420,6 +424,20 @@ function onLandingPage() {
 
 function getLRN() {
     return GM_getValue('lrn', null)
+}
+
+function appendLRN(url) {
+    if (url.endsWith('/')) {
+        return `${url}${getLRN()}`
+    } else {
+        return `${url$}/${getLRN()}`
+    }
+}
+
+function autoSubmit() {
+    if(GM_getValue('autoSubmit', true)) {
+        document.getElementById('submit').click()
+    }
 }
 
 class Journey {
@@ -515,7 +533,7 @@ class StopPage extends Page {
     }
 
     onPage() {
-        if (currentPageIs(`${this.pageUrl}${getLRN()}`)) {
+        if (currentPageIs(appendLRN(this.pageUrl))) {
             GM_setValue(this.buttonId, false)
         }
     }
@@ -527,9 +545,9 @@ class InputPage extends Page {
     }
 
     onPage() {
-        if (currentPageIs(`${this.pageUrl}${getLRN()}`)) {
+        if (currentPageIs(appendLRN(this.pageUrl))) {
             document.getElementById('value').value = this.answer
-            document.getElementById('submit').click()
+            autoSubmit()
         }
     }
 }
@@ -540,9 +558,9 @@ class ButtonPage extends Page {
     }
 
     onPage() {
-        if (currentPageIs(`${this.pageUrl}${getLRN()}`)) {
+        if (currentPageIs(appendLRN(this.pageUrl))) {
             document.getElementById(this.answer).click()
-            document.getElementById('submit').click()
+            autoSubmit()
         }
     }
 }
@@ -556,11 +574,11 @@ class AddressPage extends Page {
     }
 
     onPage() {
-        if (currentPageIs(`${this.pageUrl}${getLRN()}`)) {
+        if (currentPageIs(appendLRN(this.pageUrl))) {
             document.getElementById('numberAndStreet').value = this.numberAndStreet
             document.getElementById('city').value = this.city
             document.getElementById('postalCode').value = this.postalCode
-            document.getElementById('submit').click()
+            autoSubmit()
         }
     }
 }
@@ -571,8 +589,8 @@ class CheckYourAnswersPage extends Page {
     }
 
     onPage() {
-        if (currentPageIs(`${this.pageUrl}${getLRN()}`)) {
-            document.getElementById('submit').click()
+        if (currentPageIs(appendLRN(this.pageUrl))) {
+            autoSubmit()
         }
     }
 }
@@ -584,9 +602,9 @@ class SelectPage extends Page {
     }
 
     onPage() {
-        if (currentPageIs(`${this.pageUrl}${getLRN()}`)) {
+        if (currentPageIs(appendLRN(this.pageUrl))) {
             document.getElementById(`${this.field}-select`).value = this.answer;
-            document.getElementById('submit').click()
+            autoSubmit()
         }
     }
 }
@@ -628,9 +646,9 @@ class Button {
             GM_setValue(id, true)
             if (currentPageIs(`/manage-transit-movements/departures/${getLRN()}/declaration-summary`)) {
                 if (location.hostname === "localhost") {
-                    location.href = `http:\/\/localhost:${localHostPort}${journeyStartUrl}${getLRN()}`
+                    location.href = appendLRN(`http:\/\/localhost:${localHostPort}${journeyStartUrl}`)
                 } else {
-                    location.href = `${journeyStartUrl}/${getLRN()}`
+                    location.href = appendLRN(`${journeyStartUrl}`)
                 }
             }
         })
@@ -686,9 +704,9 @@ class CompleteAllButton {
             GM_setValue(firstJourneyId, true)
             if (currentPageIs(`/manage-transit-movements/departures/${getLRN()}/declaration-summary`)) {
                 if (location.hostname === "localhost") {
-                    location.href = `http:\/\/localhost:${firstJourneyPort}${firstJourneyUrl}${getLRN()}`
+                    location.href = appendLRN(`http:\/\/localhost:${firstJourneyPort}${firstJourneyUrl}`)
                 } else {
-                    location.href = `${firstJourneyUrl}/${getLRN()}`
+                    location.href = appendLRN(firstJourneyUrl)
                 }
             }
         })
@@ -742,5 +760,58 @@ class StopScriptsButton {
         })
 
         return button
+    }
+}
+
+class ToggleAutoSubmitButton {
+    get button() {
+        return this._button
+    }
+
+    set button(button) {
+        this._button = button;
+    }
+
+    get id() {
+        return this._id
+    }
+
+    set id(id) {
+        this._id = id;
+    }
+
+    constructor() {
+        this._id = "toggleAutoSubmit";
+        this._button = this.createButton(this.id)
+        this.updateButtonText()
+    }
+
+    createButton(id) {
+        const button = document.createElement("button")
+        button.id = id
+
+        if (!!document.getElementById('global-header')) {
+            button.classList.add('button-start', 'govuk-!-display-none-print')
+        } else {
+            button.classList.add('govuk-button', 'govuk-!-display-none-print')
+        }
+        button.style.backgroundColor = "#d13b3b"
+        button.style.margin = '5px'
+
+        button.addEventListener("click", () => {
+            const autoSubmit = GM_getValue("autoSubmit", true);
+            GM_setValue("autoSubmit", !autoSubmit)
+            this.updateButtonText()
+        })
+
+        return button
+    }
+
+    updateButtonText() {
+        if(GM_getValue("autoSubmit", true)) {
+            this._button.innerText = "Auto submit: enabled"
+        } else {
+            this._button.innerText = "Auto submit: disabled"
+        }
     }
 }
